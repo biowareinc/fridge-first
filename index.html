@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fridge First</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, quick, kitchen-practical — answers "what's for dinner?" standing at the fridge
+   IDEA: a fridge door — magnets for pantry items, a hand-ticked shopping list
+   PICTURE: the working app; the three dinner picks are the hero
+   COLOUR and TYPE: tomato-red band, white enamel, butter-yellow "use soon"; Outfit throughout
+   LAYOUT: sticky tabs, red add band, filter strip, three-up cards, single column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#1b1c1c,#f1efea);--mut:light-dark(#5d605f,#a8a6a1);--line:light-dark(#e7e5e0,#303030);--card:light-dark(#fff,#1c1c1c);--soft:light-dark(#f5f4f1,#242424);--red:light-dark(#d63a20,#c2361d);--redk:light-dark(#b02d16,#f07158);--but:#ffd24d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:8px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;color:var(--ink);text-decoration:none}
+nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+nav a{padding:8px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav a b{font-size:12px;background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-weight:600}
+.wrap{max-width:1180px;margin:0 auto}.narrow{max-width:720px}
+.band{padding:clamp(22px,3.5vw,44px) max(5vw,16px)}
+.hero{background:var(--red);color:#fff}
+.hero h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.hero.sm h1{font-size:clamp(30px,4vw,40px)}
+.lede{margin:0 0 18px;opacity:.94;max-width:60ch;font-size:17px}
+.add{display:flex;gap:8px;max-width:720px}
+.add input{flex:1;font:inherit;font-size:17px;padding:13px 16px;border-radius:14px;border:0;background:#fff;color:#1b1c1c;min-height:52px}
+.band:not(.hero) .add input{border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.btn{font:inherit;font-weight:600;font-size:16px;padding:11px 18px;min-height:44px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.hero .btn{background:#1b1c1c;color:#fff;padding-inline:24px}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.red{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--but);outline-offset:2px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.quick button{font:inherit;font-size:15px;background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer}
+.quick button:hover{background:rgba(255,255,255,.26)}
+.ctl{background:var(--soft);padding-block:18px}
+.lab{font-weight:600;font-size:14px;color:var(--mut);display:block;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:15px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer}
+.chip small{color:var(--mut);margin-left:4px;font-size:13px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip.on small{color:inherit;opacity:.75}
+.row2{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;margin-top:14px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{font:inherit;font-size:15px;border:0;background:none;color:var(--ink);padding:8px 14px;min-height:42px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.tog{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px;cursor:pointer}
+.tog input,.list input{width:22px;height:22px;accent-color:var(--red)}
+h2{font-size:24px;line-height:1.15;margin:0 0 14px;font-weight:800}
+h2 small,h1 small{font-weight:500;color:var(--mut);font-size:16px;margin-left:6px}
+.sec{margin-top:36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.card.best{border:2.5px solid var(--red)}
+.card h3{font-size:22px;line-height:1.15;margin:0;text-wrap:balance}
+.ctop{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft)}
+.tag.go{background:var(--red);color:#fff}.tag.ok{background:var(--ink);color:var(--bg)}.tag.need{background:var(--but);color:#3a2e00}
+.pill{font-size:13px;color:var(--mut);padding:3px 9px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.pill.af{color:var(--redk);border-color:currentColor}
+.why{margin:0;font-size:15px;color:var(--mut)}
+.ings{display:flex;flex-wrap:wrap;gap:6px}
+.ing{font-size:14px;padding:4px 10px;border-radius:8px;background:var(--soft)}
+.ing.old{background:var(--but);color:#3a2e00}
+.ing.miss{background:none;border:1.5px dashed var(--redk);color:var(--redk)}
+.ing.op{background:none;border:1px solid var(--line);color:var(--mut)}
+.nice{font-size:13px;color:var(--mut);margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details ol{margin:0 0 8px;padding-left:22px}details li{margin-bottom:6px}
+.fine{font-size:13px;color:var(--mut);margin:4px 0 0}
+.near{list-style:none;padding:0;margin:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.near li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 8px 8px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+.near span small{display:block;color:var(--redk);font-size:13px}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px}
+.items,.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.items li,.list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.items .nm{flex:1;font-weight:600}
+.items .nm small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.soon{font-size:12px;font-weight:600;background:var(--but);color:#3a2e00;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+select{font:inherit;font-size:15px;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:42px}
+.x{width:44px;height:44px;flex:none;border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer;border-radius:10px}
+.x:hover{background:var(--soft);color:var(--ink)}
+.mag{display:inline-flex;align-items:center;padding-left:14px;border-radius:999px;background:var(--soft);font-size:15px;font-weight:500}
+.mag .x{width:38px;height:38px;font-size:18px}
+.list label{flex:1;display:flex;gap:12px;align-items:center;min-height:48px;font-size:17px;cursor:pointer}
+.done span{text-decoration:line-through;color:var(--mut)}
+.note{background:var(--soft);border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px;font-size:15px}
+.empty{padding:28px;border:1.5px dashed var(--line);border-radius:16px;color:var(--mut);text-align:center;margin:0}
+.rbar{display:grid;gap:12px;margin-bottom:16px}
+.rbar input{font:inherit;font-size:17px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);max-width:560px;min-height:50px}
+.count{color:var(--mut);margin:0 0 10px;font-size:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:#1b1c1c;color:#fff;padding:10px 12px 10px 18px;border-radius:14px;display:flex;gap:14px;align-items:center;transition:transform .25s ease;max-width:calc(100% - 32px);z-index:9;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#toast.show{transform:translate(-50%,0)}
+#toast button{background:var(--but);color:#2b2200;border:0;font:inherit;font-weight:600;border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav{margin-left:0;width:100%}.top{gap:4px}.add{flex-direction:column}.card h3{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#tonight" aria-label="Fridge First home">
+    <svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><rect x="1.5" y="1.5" width="23" height="27" rx="5" fill="var(--red)"/><path d="M1.5 11h23" stroke="var(--bg)" stroke-width="2"/><rect x="5" y="4.5" width="2.5" height="4" rx="1.2" fill="var(--bg)"/><rect x="5" y="14" width="2.5" height="7" rx="1.2" fill="var(--bg)"/></svg>
+    Fridge First
+  </a>
+  <nav id="nav" aria-label="Sections"></nav>
+</header>
+<main id="main"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<datalist id="ings"></datalist>
+
+<script>
+{
+const KEY='fridgefirst.v1',DAY=864e5;
+// key: 'Display name|category|aliases'  categories: m meat, d dairy, p produce, c bread/carbs, f frozen, s pantry & sauces
+const ING={
+beef:'Ground beef|m|ground beef,hamburger meat,hamburger,beef,ground chuck',
+turkey:'Ground turkey|m|ground turkey,turkey',
+chicken:'Chicken breast|m|chicken breast,chicken breasts,chicken tenders,chicken tenderloins,chicken,rotisserie chicken',
+thighs:'Chicken thighs|m|chicken thighs,chicken thigh,thighs,thigh',
+wings:'Chicken wings|m|chicken wings,chicken wing,wings,wing,drumettes',
+steak:'Steak|m|steak,sirloin,ribeye,flank steak,strip steak',
+porkchops:'Pork chops|m|pork chops,pork chop,pork',
+sausage:'Sausage|m|sausage,kielbasa,bratwurst,brats,italian sausage,smoked sausage',
+bacon:'Bacon|m|bacon,turkey bacon',
+ham:'Ham|m|ham,deli ham',
+hotdogs:'Hot dogs|m|hot dogs,hot dog,hotdogs,hotdog,franks,wieners',
+pepperoni:'Pepperoni|m|pepperoni',
+salmon:'Salmon|m|salmon',
+shrimp:'Shrimp|m|shrimp,prawns',
+whitefish:'White fish|m|tilapia,cod,white fish,fish,swai,haddock,pollock,fish fillets',
+tofu:'Tofu|m|tofu',
+eggs:'Eggs|d|eggs,egg',
+cheese:'Shredded cheese|d|shredded cheese,cheddar,mozzarella,cheese,monterey jack,colby,sliced cheese,american cheese,provolone,pepper jack,mexican cheese',
+parm:'Parmesan|d|parmesan,parm,parmigiano',
+stringcheese:'String cheese|d|string cheese,cheese sticks',
+creamcheese:'Cream cheese|d|cream cheese',
+sourcream:'Sour cream|d|sour cream',
+milk:'Milk|d|milk,heavy cream,half and half',
+butter:'Butter|d|butter',
+onion:'Onion|p|onion,onions,red onion,yellow onion,white onion,green onion,scallions',
+pepper:'Bell pepper|p|bell pepper,bell peppers,green pepper,red pepper,yellow pepper,pepper,peppers',
+jalapeno:'Jalapeños|p|jalapeno,jalapenos',
+potato:'Potatoes|p|potato,potatoes,russet,russets,yukon gold,baby potatoes,red potatoes',
+sweetpotato:'Sweet potatoes|p|sweet potato,sweet potatoes,yam,yams',
+broccoli:'Broccoli|p|broccoli',
+cauliflower:'Cauliflower|p|cauliflower',
+zucchini:'Zucchini|p|zucchini,squash,yellow squash',
+carrots:'Carrots|p|carrot,carrots,baby carrots',
+greenbeans:'Green beans|p|green beans,string beans',
+brussels:'Brussels sprouts|p|brussels sprouts,brussel sprouts,brussels,sprouts',
+mushrooms:'Mushrooms|p|mushroom,mushrooms',
+tomato:'Tomatoes|p|tomato,tomatoes,cherry tomatoes',
+lettuce:'Lettuce|p|lettuce,romaine,salad mix,iceberg',
+spinach:'Spinach|p|spinach',
+avocado:'Avocado|p|avocado,avocados',
+lemon:'Lemon|p|lemon,lemons',
+lime:'Lime|p|lime,limes',
+corn:'Corn on the cob|p|corn on the cob,corn',
+cabbage:'Cabbage|p|cabbage,coleslaw mix,slaw',
+apple:'Apples|p|apple,apples',
+tortillas:'Tortillas|c|tortilla,tortillas,wraps,wrap,flour tortillas',
+bread:'Bread|c|bread,toast,english muffin,english muffins,bagel,bagels,sourdough,french bread,texas toast',
+buns:'Buns|c|buns,bun,hamburger buns,hot dog buns,rolls,slider buns,hoagie rolls,hawaiian rolls',
+crescent:'Crescent dough|c|crescent rolls,crescent dough,crescents,crescent',
+biscuits:'Canned biscuits|c|canned biscuits,biscuits,biscuit dough,biscuit',
+tots:'Tater tots|f|tater tots,tots',
+fries:'Frozen fries|f|frozen fries,fries,french fries',
+frozenveg:'Frozen veggies|f|frozen veggies,frozen vegetables,mixed vegetables,mixed veggies,peas,frozen peas',
+rice:'Rice|s|rice,cooked rice,leftover rice,white rice,brown rice,jasmine rice',
+pasta:'Pasta|s|pasta,spaghetti,penne,noodles,rotini,macaroni',
+chips:'Tortilla chips|s|tortilla chips,chips,nacho chips',
+soy:'Soy sauce|s|soy sauce,soy',
+honey:'Honey|s|honey',
+bbq:'BBQ sauce|s|bbq sauce,barbecue sauce,bbq',
+marinara:'Marinara|s|marinara,pasta sauce,pizza sauce,tomato sauce,spaghetti sauce',
+ranch:'Ranch|s|ranch,ranch dressing',
+buffalo:'Buffalo sauce|s|buffalo sauce,buffalo,hot sauce,wing sauce',
+teriyaki:'Teriyaki sauce|s|teriyaki sauce,teriyaki',
+salsa:'Salsa|s|salsa,pico de gallo',
+mayo:'Mayo|s|mayo,mayonnaise',
+mustard:'Mustard|s|mustard',
+syrup:'Syrup|s|syrup,maple syrup,pancake syrup',
+breadcrumbs:'Breadcrumbs|s|breadcrumbs,bread crumbs,panko',
+beans:'Black beans|s|black beans,beans,pinto beans,kidney beans',
+refried:'Refried beans|s|refried beans,refried',
+tuna:'Canned tuna|s|tuna,canned tuna'
+};
+const NAME={},CAT={},ALIAS=[];
+for(const k in ING){const [n,c,a]=ING[k].split('|');NAME[k]=n;CAT[k]=c;for(const x of (a+','+n.toLowerCase()).split(','))if(x.trim())ALIAS.push([x.trim(),k]);}
+ALIAS.sort((a,b)=>b[0].length-a[0].length);
+const aged=k=>!k||!'sf'.includes(CAT[k]);
+// Name|type (m dinner, b breakfast, s side, d snack/sweet)|minutes|air fryer 1/0|needed|optional|steps separated by ~
+const R=`Beef Quesadillas|m|15|1|beef,tortillas,cheese|onion,salsa,sourcream,pepper|Brown the beef with chopped onion in a skillet; season with salt, chili powder and garlic powder, then drain.~Cover half of each tortilla with cheese and beef, add a little more cheese, and fold.~Air fry at 375°F for 6–8 min, flipping halfway, until golden. Cut and serve with salsa and sour cream.
+Taco Rice Bowls|m|20|0|beef,rice|onion,cheese,salsa,sourcream,lettuce,beans,corn,avocado|Cook rice if you don't have leftovers.~Brown beef with diced onion, then stir in 1 tbsp chili powder, ½ tsp garlic powder, salt and a splash of water; simmer 3 min.~Pile rice in bowls and top with beef and whatever toppings you have.
+Loaded Nachos|m|12|1|chips,cheese|beef,beans,jalapeno,onion,salsa,sourcream,tomato|Line the basket with foil or parchment, folding up the edges.~Layer chips, cheese and any cooked beef or beans, then repeat for a second layer.~Air fry at 350°F for 4–5 min until the cheese melts. Top with salsa, sour cream and jalapeños.
+Air Fryer Cheeseburgers|m|15|1|beef,buns|cheese,lettuce,tomato,onion,mayo|Shape beef into 4 patties about ¾ inch thick, press a dimple in the center, and season with salt, pepper and garlic powder.~Air fry at 375°F for 8–10 min, flipping halfway, to 160°F inside.~Add cheese for the last minute and toast the buns for 1–2 min. Build and serve.
+Cheesy Crunchwraps|m|18|1|beef,tortillas,cheese|chips,lettuce,tomato,sourcream,salsa|Brown and season the beef like taco meat.~Center beef, cheese, a handful of crushed chips and a spoon of sour cream on a large tortilla; fold the edges in toward the middle all the way around.~Spray, place seam-side down and air fry at 380°F for 6–8 min, flipping halfway.
+Air Fryer Meatballs|m|18|1|beef,eggs,breadcrumbs|parm,marinara,pasta,onion|Mix 1 lb beef, 1 egg, ⅓ cup breadcrumbs, a little parmesan, salt, garlic powder and Italian seasoning.~Roll into 1½-inch balls and air fry at 380°F for 9–11 min, shaking once.~Toss in warm marinara and serve over pasta or in a bun.
+Ground Beef & Broccoli|m|20|0|beef,broccoli,soy|rice,honey,onion|Brown the beef in a skillet and drain.~Add chopped broccoli and ¼ cup water, cover, and steam 4 min.~Stir in 3 tbsp soy sauce, 1 tbsp honey and garlic powder and cook 2 min. Serve over rice.
+Air Fryer Stuffed Peppers|m|25|1|beef,pepper,rice|cheese,salsa,marinara,onion|Halve the peppers lengthwise and remove the seeds.~Mix browned beef, cooked rice and a few spoons of salsa or marinara, and pack it into the peppers.~Air fry at 360°F for 10–12 min, top with cheese, and cook 2 more min.
+Crispy Beef Taquitos|m|18|1|beef,tortillas|cheese,salsa,sourcream|Brown and season the beef, then stir in some cheese.~Warm tortillas for 20 sec in the microwave so they roll without cracking. Add a line of filling and roll tight.~Place seam-side down, spray, and air fry at 400°F for 6–8 min until crisp.
+Juicy Air Fryer Chicken Breast|m|20|1|chicken|lemon,butter|Pound to an even thickness or slice in half horizontally.~Rub with oil, salt, pepper, paprika and garlic powder.~Air fry at 380°F for 12–16 min, flipping halfway, to 165°F inside. Rest 5 min before slicing.
+Crispy Chicken Tenders|m|15|1|chicken,eggs,breadcrumbs|ranch,bbq,parm|Cut chicken into strips. Set out a bowl of beaten egg and a bowl of breadcrumbs seasoned with salt, paprika and garlic powder.~Dip each strip in egg, then crumbs, and spray well.~Air fry at 400°F for 8–10 min, flipping halfway. Serve with ranch or BBQ sauce.
+Buffalo Chicken Wraps|m|20|1|chicken,tortillas,buffalo|ranch,lettuce,cheese,tomato|Cube the chicken, toss with oil, salt and garlic powder, and air fry at 400°F for 9–10 min, shaking once.~Toss the hot chicken in buffalo sauce.~Wrap with lettuce, cheese and a drizzle of ranch. Air fry the wrap seam-side down for 2 min to seal it, if you like.
+Air Fryer Chicken Fajitas|m|18|1|chicken,pepper,onion,tortillas|sourcream,salsa,cheese,lime,avocado|Slice chicken, peppers and onion into strips.~Toss with oil, 1 tbsp chili powder, paprika, garlic powder and salt.~Air fry at 390°F for 12–14 min, shaking twice. Squeeze lime over and serve in warm tortillas.
+Honey Garlic Chicken Bites|m|18|1|chicken,honey,soy|rice,broccoli|Cube the chicken and toss with oil, salt and 1 tbsp flour or cornstarch.~Air fry at 400°F for 10–12 min, shaking halfway.~Simmer 3 tbsp honey, 2 tbsp soy sauce and garlic powder for 1 min, then toss the chicken in it. Serve over rice.
+Air Fryer Chicken Parm|m|22|1|chicken,eggs,breadcrumbs,marinara,cheese|parm,pasta|Slice the breasts in half horizontally. Dip in egg, then breadcrumbs mixed with parmesan and Italian seasoning.~Spray and air fry at 380°F for 10 min, flipping halfway.~Spoon marinara on top, add cheese, and air fry 2–3 min until bubbly. Serve with pasta.
+BBQ Chicken Quesadillas|m|15|1|chicken,tortillas,cheese,bbq|onion|Use leftover cooked chicken, or cube raw chicken and air fry at 400°F for 10 min.~Toss the chicken in BBQ sauce and layer it on half a tortilla with cheese and thin onion slices, then fold.~Air fry at 375°F for 6–8 min, flipping halfway.
+Crispy Chicken Thighs|m|25|1|thighs|lemon,potato|Pat the thighs dry and season with oil, salt, pepper, paprika and garlic powder.~Air fry skin-side down at 380°F for 10 min, flip, then cook 8–12 more min to 175°F inside.~Rest 5 min. Add potato chunks around them for a one-basket dinner.
+Crispy Air Fryer Wings|m|25|1|wings|buffalo,bbq,ranch|Pat the wings very dry and toss with 1 tsp baking powder (optional, for extra crunch), salt and garlic powder.~Air fry at 380°F for 20–22 min, shaking every 7 min, then 400°F for 3 min.~Toss with buffalo or BBQ sauce and serve with ranch.
+Teriyaki Chicken Bowls|m|20|1|chicken,teriyaki,rice|broccoli,carrots|Cube the chicken and toss with a little oil and salt.~Air fry at 400°F for 10 min, adding broccoli for the last 5 min.~Toss with warm teriyaki sauce and serve over rice.
+Chicken Ranch Wraps|m|18|1|chicken,tortillas,lettuce,ranch|bacon,cheese,tomato|Air fry seasoned chicken strips at 380°F for 10–12 min.~Slice and layer on tortillas with lettuce, cheese, tomato and crumbled bacon.~Drizzle with ranch and roll up tight.
+Chicken & Veggie Basket|m|20|1|chicken|pepper,zucchini,onion,broccoli,potato,mushrooms|Cut the chicken and whatever veg you have into 1-inch pieces (potato a bit smaller).~Toss with oil, salt, pepper, garlic powder and Italian seasoning.~Air fry at 390°F for 14–18 min, shaking twice, until the chicken reaches 165°F.
+Spinach Cream Cheese Stuffed Chicken|m|25|1|chicken,spinach,creamcheese|cheese,parm|Cut a pocket into the side of each breast.~Mix softened cream cheese with chopped spinach, cheese and garlic powder, and stuff the pockets.~Season the outside and air fry at 375°F for 16–20 min to 165°F.
+Crispy Chicken Salad|m|18|1|chicken,lettuce|ranch,tomato,cheese,bacon,eggs,avocado|Air fry breaded or seasoned chicken at 400°F for 9–12 min.~Chop the lettuce and any toppings into a big bowl.~Slice the chicken on top and dress with ranch.
+Creamy Garlic Chicken Pasta|m|25|1|pasta,chicken,creamcheese,milk|parm,spinach,broccoli|Boil the pasta. Meanwhile, air fry cubed seasoned chicken at 400°F for 10 min.~In the empty pot, melt 3 oz cream cheese with ½ cup milk and garlic powder until smooth.~Add the pasta, chicken, parmesan and spinach, and stir until creamy.
+Egg Fried Rice|m|15|0|rice,eggs,soy|chicken,frozenveg,carrots,onion,ham,shrimp|Cold leftover rice works best.~Scramble 2 eggs in an oiled skillet, push them aside, then add onion, veg and any cooked meat.~Add the rice and 2–3 tbsp soy sauce and stir-fry on high for 3–4 min.
+Sausage, Peppers & Onions|m|18|1|sausage,pepper,onion|buns|Slice the peppers and onions and toss with oil, salt and Italian seasoning.~Air fry the sausages with the veg at 380°F for 12–15 min, shaking halfway (160°F inside for raw sausage).~Serve in buns or on their own.
+Sausage & Potato Bites|m|22|1|sausage,potato|pepper,onion,cheese|Dice the potatoes into ¾-inch cubes, toss with oil, salt and paprika, and air fry at 400°F for 10 min.~Add sliced sausage and pepper or onion and air fry 8–10 more min, shaking once.~Sprinkle cheese on top for the last minute if you like.
+Kielbasa & Cabbage|m|20|1|sausage,cabbage|onion,butter|Cut the cabbage into thin wedges and the kielbasa into coins.~Toss with oil or melted butter, salt, pepper and garlic powder.~Air fry at 380°F for 14–16 min, shaking twice, until the cabbage edges brown.
+Air Fryer Hot Dogs|m|8|1|hotdogs,buns|cheese,onion|Score the hot dogs a few times.~Air fry at 390°F for 4–5 min.~Tuck into buns and air fry 1 more min to toast.
+Pigs in a Blanket|d|12|1|hotdogs,crescent|cheese|Cut each crescent triangle into 3 thin strips and cut the hot dogs into thirds.~Wrap each piece, adding a bit of cheese inside if you like.~Air fry at 330°F for 7–9 min until golden.
+Air Fryer Bacon|s|10|1|bacon||Lay the bacon in a single layer.~Air fry at 350°F for 8–10 min, checking at 7.~Drain on a paper towel. Save the grease for potatoes.
+Air Fryer BLT|m|12|1|bacon,bread,lettuce,tomato|mayo,avocado|Air fry the bacon at 350°F for 8–10 min.~Toast the bread in the air fryer for 2–3 min.~Spread with mayo and stack bacon, lettuce and tomato.
+Bacon, Egg & Cheese Sandwich|b|12|1|eggs,bacon,bread,cheese|butter|Air fry the bacon at 350°F for 8 min. Crack eggs into a greased ramekin and air fry at 330°F for 5–6 min.~Toast the bread for 2 min.~Stack egg, bacon and cheese, then air fry 1 min to melt.
+Honey Garlic Pork Chops|m|15|1|porkchops|honey,soy,greenbeans|Pat dry and season with salt, pepper, paprika and garlic powder.~Air fry at 380°F for 10–14 min, flipping halfway, to 145°F inside.~Brush with honey and soy for the last 2 min if you like. Rest 3 min.
+Ham & Cheese Pockets|m|15|1|ham,cheese,crescent|mustard|Pinch crescent dough together into rectangles.~Fill half of each with ham and cheese, fold, and crimp the edges with a fork.~Air fry at 340°F for 8–10 min until golden.
+Ham & Cheese Sliders|m|12|1|ham,cheese,buns|butter,mustard|Fill the buns with ham and cheese.~Brush the tops with melted butter and a pinch of garlic powder.~Air fry at 330°F for 5–7 min until the cheese melts; cover with foil if the tops brown fast.
+Tortilla Pizzas|m|8|1|tortillas,marinara,cheese|pepperoni,pepper,mushrooms,onion,sausage|Spread a thin layer of marinara on a tortilla.~Top with cheese and any toppings.~Air fry at 375°F for 4–6 min until crisp and bubbly.
+French Bread Pizza|m|10|1|bread,marinara,cheese|pepperoni,mushrooms,pepper|Halve the bread lengthwise or use thick slices.~Top with marinara, cheese and toppings.~Air fry at 370°F for 5–7 min.
+Crescent Calzones|m|15|1|crescent,marinara,cheese|pepperoni,sausage,ham|Press two triangles together into a rectangle.~Add a spoon of marinara, cheese and toppings to one side, then fold and seal.~Air fry at 340°F for 8–10 min. Dip in extra marinara.
+Air Fryer Salmon|m|10|1|salmon|lemon,honey,soy,butter|Pat the salmon dry and rub with oil, salt, pepper and paprika.~Air fry skin-side down at 390°F for 7–9 min.~Finish with lemon or a brush of honey and soy.
+Honey Soy Salmon Bowls|m|15|1|salmon,rice,soy,honey|broccoli,avocado,carrots|Cube the salmon and toss in 2 tbsp soy sauce and 1 tbsp honey.~Air fry at 400°F for 6–8 min.~Serve over rice with broccoli or avocado.
+Crispy Shrimp Tacos|m|15|1|shrimp,tortillas|cabbage,lettuce,lime,sourcream,avocado,salsa|Toss the shrimp with oil, chili powder, garlic powder and salt.~Air fry at 400°F for 6–8 min, shaking halfway.~Serve in warm tortillas with slaw, lime and sour cream.
+Garlic Butter Shrimp|m|10|1|shrimp,butter|lemon,pasta,rice,parm|Toss the shrimp with melted butter, garlic powder, salt and Italian seasoning.~Air fry at 390°F for 6–8 min, shaking once.~Squeeze lemon over and serve over pasta or rice.
+Popcorn Shrimp|d|12|1|shrimp,eggs,breadcrumbs|ranch,lemon|Dip the shrimp in beaten egg, then seasoned breadcrumbs.~Spray well.~Air fry at 400°F for 6–8 min, shaking halfway.
+Lemon Pepper Fish|m|12|1|whitefish|lemon,butter,rice,greenbeans|Pat the fillets dry, brush with oil or butter, and season with salt, plenty of pepper and lemon zest.~Air fry at 390°F for 8–10 min until it flakes.~Squeeze lemon over to serve.
+Crispy Fish Sandwiches|m|15|1|whitefish,eggs,breadcrumbs,buns|lettuce,mayo,cheese|Dip the fillets in egg, then seasoned breadcrumbs.~Air fry at 400°F for 9–11 min, flipping halfway.~Serve on toasted buns with lettuce and mayo.
+Fish & Chips|m|30|1|whitefish,potato,eggs,breadcrumbs|lemon|Cut the potatoes into thin fries, toss with oil and salt, and air fry at 400°F for 15 min, shaking.~Bread the fish in egg, then crumbs.~Take the fries out, air fry the fish at 400°F for 9–10 min, then add the fries back for 2 min.
+Breakfast Burritos|b|15|1|eggs,tortillas,cheese|sausage,bacon,potato,salsa,pepper|Scramble the eggs with any cooked sausage, bacon or potatoes.~Fill tortillas with eggs and cheese and roll tight.~Air fry seam-side down at 380°F for 4–5 min until crisp.
+Air Fryer Egg Bites|b|15|1|eggs,cheese|spinach,ham,pepper,onion,mushrooms,bacon|Whisk 4 eggs with salt, pepper and a splash of milk.~Pour into greased silicone cups or ramekins and add cheese and chopped fillings.~Air fry at 300°F for 10–12 min until set.
+French Toast Sticks|b|12|1|bread,eggs,milk|syrup,butter|Cut the bread into sticks. Whisk 2 eggs, ½ cup milk, 1 tsp sugar and some cinnamon.~Dip the sticks quickly and place them in a greased basket.~Air fry at 370°F for 6–8 min, flipping halfway. Serve with syrup.
+Avocado Toast & Egg|b|10|1|bread,avocado|eggs,tomato,lemon|Toast the bread in the air fryer for 2–3 min. For an egg, cook it in a greased ramekin at 330°F for 5–6 min.~Mash the avocado with salt, pepper and lemon.~Spread on the toast and top with the egg.
+Crispy Tofu Bites|m|20|1|tofu,soy|rice,broccoli,honey|Press the tofu for 10 min, cube it, and toss with 1 tbsp soy sauce, 1 tsp oil and 1 tbsp cornstarch or flour.~Air fry at 400°F for 12–15 min, shaking twice.~Serve over rice with a drizzle of soy and honey.
+Turkey Burgers|m|15|1|turkey,buns|cheese,lettuce,tomato,avocado|Mix the turkey with salt, pepper, garlic powder and a splash of soy sauce, then form patties.~Air fry at 375°F for 10–12 min, flipping halfway, to 165°F.~Serve on toasted buns.
+Turkey Taco Lettuce Wraps|m|15|0|turkey,lettuce|cheese,salsa,sourcream,tomato|Brown the turkey and season with chili powder, garlic powder and salt.~Spoon it into lettuce leaves.~Top with cheese and salsa.
+Taco Salad|m|15|0|beef,lettuce|cheese,tomato,chips,salsa,sourcream,beans|Brown and season the beef.~Chop the lettuce and tomato into a bowl.~Top with beef, cheese and crushed chips, and dress with salsa and sour cream.
+Air Fryer Steak Bites|m|12|1|steak|butter,mushrooms,potato|Cut the steak into 1-inch cubes and toss with oil, salt, pepper and garlic powder.~Air fry at 400°F for 6–9 min, shaking once. Mushrooms can go in the basket with it.~Toss with melted butter.
+Philly Cheesesteaks|m|18|1|steak,buns,cheese,onion|pepper,mushrooms|Slice the steak very thin (20 min in the freezer makes it easy) and slice the onion and peppers.~Toss with oil and salt and air fry at 380°F for 8–10 min, shaking.~Pile into buns, top with cheese, and air fry 2 min to melt.
+Black Bean Quesadillas|m|12|1|tortillas,beans,cheese|corn,salsa,pepper,onion|Lightly mash the black beans with chili powder and salt.~Spread on half a tortilla, add cheese and corn, and fold.~Air fry at 375°F for 6–8 min, flipping halfway.
+Bean & Cheese Burritos|m|12|1|tortillas,refried,cheese|salsa,sourcream,rice|Warm the refried beans.~Spread on tortillas, add cheese and rice, and roll.~Air fry seam-side down at 380°F for 5–6 min.
+Cheesy Sausage Pasta|m|20|0|pasta,sausage,marinara|cheese,spinach,onion|Boil the pasta.~Brown sliced or crumbled sausage with onion, add marinara, and simmer 5 min.~Toss with the pasta, stir in spinach, and top with cheese.
+Tuna Melts|m|10|1|tuna,bread,cheese,mayo|tomato|Mix the tuna with mayo, salt and pepper.~Spread on bread and top with cheese.~Air fry at 370°F for 4–5 min until melted.
+Air Fryer Grilled Cheese|m|8|1|bread,cheese|butter,ham,tomato|Butter the outsides of the bread and fill with cheese.~Air fry at 370°F for 3–4 min, flip, and cook 2–3 more.~Pin the top slice with a toothpick if the fan lifts it.
+Totchos|m|20|1|tots,cheese|beef,bacon,sourcream,jalapeno,salsa,onion|Air fry the tots at 400°F for 12–15 min, shaking twice.~Top with cheese and cooked beef or bacon and air fry 2 min.~Finish with sour cream, salsa and jalapeños.
+Fully Loaded Fries|m|25|1|fries,cheese|bacon,beef,sourcream,onion,ranch|Air fry the frozen fries at 400°F for about 15 min, shaking twice.~Top with cheese and cooked bacon or beef and air fry 2 min.~Finish with sour cream or ranch.
+Loaded Baked Potatoes|m|40|1|potato|cheese,bacon,sourcream,broccoli,butter|Scrub the potatoes, poke with a fork, and rub with oil and salt.~Air fry at 400°F for 35–45 min until soft.~Split and load with butter, cheese, bacon and sour cream.
+Crispy Potatoes|s|20|1|potato|parm,onion|Cut the potatoes into 1-inch chunks and toss with oil, salt, garlic powder and paprika.~Air fry at 400°F for 18–20 min, shaking twice.~Toss with parmesan if you have it.
+Homemade Fries|s|25|1|potato||Cut into ¼-inch sticks. Soak 10 min in cold water if you have time, then dry well.~Toss with 1 tbsp oil and salt.~Air fry at 380°F for 15 min, shake, then 400°F for 5–8 min.
+Sweet Potato Fries|s|18|1|sweetpotato|honey|Cut into thin sticks and toss with oil, salt, paprika and 1 tsp cornstarch for crunch.~Air fry at 380°F for 14–18 min, shaking halfway.~Cook in batches so the basket isn't crowded.
+Roasted Broccoli|s|10|1|broccoli|parm,lemon|Toss the florets with oil, salt and garlic powder.~Air fry at 380°F for 7–9 min, shaking once.~Finish with lemon or parmesan.
+Crispy Brussels Sprouts|s|15|1|brussels|bacon,honey,parm|Halve the sprouts and toss with oil and salt.~Air fry at 375°F for 12–15 min, shaking twice.~Drizzle with honey or toss with crumbled bacon.
+Parmesan Zucchini|s|12|1|zucchini|parm|Cut into half-moons or spears and toss with oil, salt and Italian seasoning.~Air fry at 400°F for 8–10 min.~Sprinkle with parmesan for the last 2 min.
+Garlic Green Beans|s|10|1|greenbeans|parm,bacon|Trim the beans and toss with oil, salt and garlic powder.~Air fry at 375°F for 8–10 min, shaking once.~Serve right away.
+Buffalo Cauliflower|s|15|1|cauliflower|buffalo,ranch|Toss the florets with oil, salt and garlic powder.~Air fry at 390°F for 12–14 min, shaking once.~Toss with buffalo sauce and serve with ranch.
+Garlic Mushrooms|s|10|1|mushrooms|butter,soy|Halve the mushrooms and toss with oil or melted butter, garlic powder and salt.~Air fry at 380°F for 8–10 min, shaking once.~A splash of soy sauce at the end is great.
+Air Fryer Corn on the Cob|s|12|1|corn|butter|Brush the corn with oil or butter and season with salt.~Air fry at 400°F for 10–12 min, turning once.~Finish with more butter.
+Honey Glazed Carrots|s|15|1|carrots|honey,butter|Cut the carrots into sticks or coins and toss with oil and salt.~Air fry at 380°F for 12–15 min.~Toss with honey and a little melted butter.
+Crispy Frozen Veggies|s|12|1|frozenveg|parm,butter|No need to thaw. Toss the frozen veg with oil, salt and garlic powder.~Air fry at 400°F for 10–12 min, shaking twice.~Season again and serve.
+Cheesy Garlic Bread|s|6|1|bread,butter|cheese,parm|Mix softened butter with garlic powder and Italian seasoning.~Spread on bread and add cheese.~Air fry at 360°F for 4–5 min.
+Mozzarella Sticks|d|12|1|stringcheese,eggs,breadcrumbs|marinara|Halve the string cheese, dip in egg, then crumbs, then egg and crumbs again.~Freeze at least 30 min so they don't melt out (plan ahead).~Air fry at 390°F for 5–6 min. Serve with marinara.
+Cinnamon Apples|d|15|1|apple|butter|Slice the apples into thin chips, or wedges for soft baked apples.~Toss with cinnamon, sugar and a little melted butter.~Air fry at 350°F for 10–14 min, shaking halfway.
+Biscuit Donuts|d|8|1|biscuits,butter||Cut a hole in each biscuit with a bottle cap.~Air fry at 350°F for 5–6 min, flipping halfway.~Brush with melted butter and toss in cinnamon sugar.`.trim().split('\n').map((l,i)=>{const [n,ty,t,af,need,opt,st]=l.split('|');return{id:i,n,ty,t:+t,af:af==='1',need:need?need.split(','):[],opt:opt?opt.split(','):[],st:st.split('~')}});
+const EQ={chicken:['thighs'],thighs:['chicken'],beef:['turkey'],turkey:['beef'],crescent:['biscuits'],biscuits:['crescent'],bread:['buns'],buns:['bread']};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const blank=()=>({items:[],list:[],time:'any',af:false,use:null,rf:'all',rq:'',sample:false});
+function sample(){const n=Date.now(),mk=(k,d)=>({id:k+'-'+n,k,name:NAME[k],at:n-d*DAY});return{...blank(),sample:true,items:[mk('beef',5),mk('tortillas',3),mk('onion',2),mk('cheese',1),mk('sourcream',1),mk('salsa',0),mk('rice',0),mk('chips',0)]}}
+let S=null,confirmClear=false,tt=0;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!Array.isArray(S.items))S=sample();
+S={...blank(),...S};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const age=i=>Math.max(0,Math.floor((Date.now()-i.at)/DAY));
+const ageTxt=d=>d===0?'today':d===1?'1 day':d+' days';
+function findKey(txt){const t=' '+txt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ')+' ';for(const [a,k] of ALIAS){if(t.includes(' '+a+' ')||t.includes(' '+a+'s ')||t.includes(' '+a+'es '))return k}return null}
+function clean(s){const t=s.trim().replace(/^(about |around )?(\d[\d\/.,]*\s*(lbs?|pounds?|oz|ounces?|cups?|cans?|bags?|packs?|packages?|pieces?|x)?\s*(of\s)?|half( an?| of( a| an)?)?\s|a few\s|some\s|an?\s|leftover\s)/i,'').trim();return t?t[0].toUpperCase()+t.slice(1):''}
+function addOne(p,refresh){const k=findKey(p),name=k?NAME[k]:clean(p);if(!name)return null;const ex=S.items.find(i=>k?i.k===k:i.name.toLowerCase()===name.toLowerCase());if(ex){if(refresh)ex.at=Date.now();return['dup',name]}S.items.push({id:uid(),k,name,at:Date.now()});return['add',name]}
+function addText(str){const res=str.split(/,|\n|;| and | & /i).map(s=>s.trim()).filter(Boolean).map(p=>addOne(p,false)).filter(Boolean);const ad=res.filter(r=>r[0]==='add').map(r=>r[1]),du=res.filter(r=>r[0]==='dup').map(r=>r[1]);toast(ad.length?'Added '+ad.join(', ')+(du.length?' ('+du.join(', ')+' already in)':''):du.length?du.join(', ')+' already in your fridge':'Nothing added');save();render()}
+function have(k){const d=S.items.find(i=>i.k===k);if(d)return d;for(const e of EQ[k]||[]){const x=S.items.find(i=>i.k===e);if(x)return x}return null}
+function match(r){const used=new Map(),miss=[],hv=[],op=[],nice=[];for(const k of r.need){const i=have(k);if(i){hv.push([k,i]);used.set(i.id,i)}else miss.push(k)}for(const k of r.opt){const i=have(k);if(i){if(!used.has(i.id)){op.push(i);used.set(i.id,i)}}else nice.push(k)}const ag=[...used.values()].filter(i=>aged(i.k));const old=ag.reduce((o,i)=>!o||i.at<o.at?i:o,null);return{miss,hv,op,nice,old,max:old?age(old):0,sum:ag.reduce((s,i)=>s+age(i),0),used}}
+const rank=list=>list.map(r=>({r,m:match(r)})).sort((a,b)=>a.m.miss.length-b.m.miss.length||b.m.max-a.m.max||b.m.sum-a.m.sum||(b.r.af-a.r.af)||a.r.t-b.r.t);
+const agedItems=()=>S.items.filter(i=>aged(i.k)).sort((a,b)=>a.at-b.at);
+function why(m){if(!m.old)return'Quick win with pantry staples you already have.';const a=age(m.old),g=agedItems()[0];const when=a===0?'added today':a===1?'logged yesterday':'logged '+a+' days ago';return'Uses your '+m.old.name.toLowerCase()+' — '+when+(g&&g.id===m.old.id&&a>0?', the oldest thing in your fridge':'')+'.'}
+function card(x,best,showWhy){const {r,m}=x,n=m.miss.length;
+ const tag=n?`<span class="tag need">Need ${n}</span>`:best?'<span class="tag go">Best pick</span>':'<span class="tag ok">Ready now</span>';
+ const hv=m.hv.map(([k,i])=>`<span class="ing${m.old&&i.id===m.old.id&&m.max>=3?' old':''}">${esc(i.name)}${i.k!==k?' <small>for '+esc(NAME[k].toLowerCase())+'</small>':''}</span>`).join('');
+ const ms=m.miss.map(k=>`<span class="ing miss">${esc(NAME[k])}</span>`).join('');
+ const op=m.op.map(i=>`<span class="ing op">+ ${esc(i.name)}</span>`).join('');
+ const nice=m.nice.length?`<p class="nice">Nice to add: ${m.nice.slice(0,4).map(k=>esc(NAME[k].toLowerCase())).join(', ')}</p>`:'';
+ return`<article class="card${best&&!n?' best':''}"><div class="ctop">${tag}<span class="pill">${r.t} min</span>${r.af?'<span class="pill af">Air fryer</span>':'<span class="pill">Stovetop</span>'}</div><h3>${esc(r.n)}</h3>${showWhy?`<p class="why">${esc(why(m))}</p>`:''}<div class="ings">${hv}${ms}${op}</div>${nice}<details><summary>Show steps</summary><ol>${r.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="fine">Assumes salt, pepper, oil or cooking spray and basic spices. Air fryers vary, so check at the low end of the time.</p></details><div class="acts">${n?`<button class="btn red" data-act="tomiss" data-r="${r.id}">Add ${n} missing to list</button>`:`<button class="btn ghost" data-act="cooked" data-r="${r.id}">I cooked this</button>`}</div></article>`}
+const addForm=(id,ph)=>`<form class="add" data-form="add"><label class="sr" for="in-${id}">Add ingredients</label><input id="in-${id}" list="ings" autocomplete="off" enterkeyhint="done" placeholder="${ph||'e.g. ground beef, tortillas, half an onion'}"><button class="btn">Add</button></form>`;
+const QUICK=['chicken','beef','eggs','cheese','tortillas','rice','potato','broccoli','bacon','onion','salmon','bread','pasta','sausage'];
+function tonight(){
+ const q=QUICK.filter(k=>!S.items.some(i=>i.k===k)).slice(0,10).map(k=>`<button type="button" data-act="quick" data-k="${k}">+ ${esc(NAME[k])}</button>`).join('');
+ let out=`<section class="hero band"><div class="wrap"><h1>What can I cook tonight?</h1><p class="lede">Type what you’ve got. Dinner ideas are ranked so the food that’s been sitting longest gets used first.</p>${addForm('t')}<div class="quick">${q}</div></div></section>`;
+ if(!S.items.length)return out+`<section class="band"><div class="wrap"><p class="empty">Your fridge is empty. Add a few things above — even three or four is enough to get ideas.</p></div></section>`;
+ const ai=agedItems();if(S.use&&!S.items.some(i=>i.id===S.use))S.use=null;
+ const useChips=[`<button class="chip${!S.use?' on':''}" data-act="use" data-id="">Anything</button>`,...ai.map(i=>`<button class="chip${S.use===i.id?' on':''}" data-act="use" data-id="${esc(i.id)}">${esc(i.name)}<small>${ageTxt(age(i))}</small></button>`)].join('');
+ out+=`<section class="band ctl"><div class="wrap"><span class="lab">Use this up</span><div class="chips">${useChips}</div><div class="row2"><div><span class="lab">Time I have</span><div class="seg">${[['any','Any'],['15','15 min'],['20','20 min'],['30','30 min']].map(([v,l])=>`<button class="${S.time===v?'on':''}" data-act="time" data-v="${v}">${l}</button>`).join('')}</div></div><label class="tog"><input type="checkbox" data-act="af"${S.af?' checked':''}> Air fryer only</label></div></div></section>`;
+ const pool=rank(R).filter(x=>(S.time==='any'||x.r.t<=+S.time)&&(!S.af||x.r.af)&&(!S.use||x.m.used.has(S.use)));
+ const meals=pool.filter(x=>'mb'.includes(x.r.ty)),top=meals.slice(0,3),rest=meals.slice(3);
+ const more=rest.filter(x=>!x.m.miss.length).slice(0,6),near=rest.filter(x=>x.m.miss.length===1).slice(0,6),sides=pool.filter(x=>'sd'.includes(x.r.ty)&&!x.m.miss.length).slice(0,6);
+ const useName=S.use?S.items.find(i=>i.id===S.use).name.toLowerCase():'';
+ out+=`<section class="band"><div class="wrap"><h2>${top.length&&!top[0].m.miss.length?(S.use?'Ways to use up your '+esc(useName):'Tonight’s top 3'):'Closest matches'}</h2>${top.length?`<div class="grid">${top.map((x,i)=>card(x,i===0,true)).join('')}</div>`:'<p class="empty">No meals fit those filters. Try more time, or turn off Air fryer only.</p>'}`;
+ if(more.length)out+=`<div class="sec"><h2>More you can make right now</h2><div class="grid">${more.map(x=>card(x,false,true)).join('')}</div></div>`;
+ if(sides.length)out+=`<div class="sec"><h2>Sides &amp; snacks to go with it</h2><div class="grid">${sides.map(x=>card(x,false,false)).join('')}</div></div>`;
+ if(near.length)out+=`<div class="sec"><h2>One item away</h2><ul class="near">${near.map(x=>`<li><span>${esc(x.r.n)}<small>Need ${esc(NAME[x.m.miss[0]].toLowerCase())} · ${x.r.t} min</small></span><button class="btn ghost" data-act="tomiss" data-r="${x.r.id}">Add to list</button></li>`).join('')}</ul></div>`;
+ return out+`</div></section>`}
+function fridge(){
+ const ai=agedItems(),pan=S.items.filter(i=>!aged(i.k)).sort((a,b)=>a.name.localeCompare(b.name));
+ const opts=a=>Array.from({length:15},(_,d)=>`<option value="${d}"${Math.min(a,14)===d?' selected':''}>${d===0?'Added today':d===1?'Yesterday':d===14?'2+ weeks ago':d+' days ago'}</option>`).join('');
+ let out=`<section class="hero band sm"><div class="wrap"><h1>My fridge <small style="color:#fff;opacity:.8">${S.items.length} items</small></h1><p class="lede">Add things as you shop or unpack. Change the date if something’s been in there a while.</p>${addForm('f')}</div></section><section class="band"><div class="wrap">`;
+ if(S.sample)out+=`<div class="note"><span>This is a sample fridge so you can try the app.</span><button class="btn ghost" data-act="samplex">Clear sample and start fresh</button></div>`;
+ out+=`<div class="cols"><div><h2>Fresh food <small>oldest first</small></h2>${ai.length?`<ul class="items">${ai.map(i=>{const a=age(i);return`<li><span class="nm">${esc(i.name)}${a>=5?'<span class="soon">Use soon</span>':''}${i.k?'':'<small>Not in any recipe yet</small>'}</span><select data-act="age" data-id="${esc(i.id)}" aria-label="When ${esc(i.name)} was added">${opts(a)}</select><button class="x" data-act="rm" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">×</button></li>`}).join('')}</ul>`:'<p class="empty">No fresh food logged yet.</p>'}</div><div><h2>Pantry, sauces &amp; freezer</h2><p class="fine" style="margin:-8px 0 12px">These keep, so they never push a recipe to the top.</p>${pan.length?`<div class="chips">${pan.map(i=>`<span class="mag">${esc(i.name)}<button class="x" data-act="rm" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">×</button></span>`).join('')}</div>`:'<p class="empty">Add things like rice, soy sauce, salsa or tater tots.</p>'}</div></div>`;
+ if(S.items.length)out+=`<div class="acts" style="margin-top:28px">${confirmClear?'<span style="align-self:center">Empty the whole fridge?</span><button class="btn red" data-act="clearyes">Yes, clear it</button><button class="btn ghost" data-act="clearno">Cancel</button>':'<button class="btn ghost" data-act="clearask">Clear everything</button>'}</div>`;
+ return out+`</div></section>`}
+const RF=[['all','All'],['ready','Ready now'],['af','Air fryer'],['quick','15 min or less'],['m','Dinners'],['b','Breakfast'],['s','Sides'],['d','Snacks & sweets']];
+function recipeResults(){const q=S.rq.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const xs=rank(R).filter(x=>{const r=x.r,f=S.rf;if(f==='ready'&&x.m.miss.length)return false;if(f==='af'&&!r.af)return false;if(f==='quick'&&r.t>15)return false;if('mbsd'.includes(f)&&f.length===1&&r.ty!==f)return false;const hay=(r.n+' '+r.need.concat(r.opt).map(k=>NAME[k]).join(' ')).toLowerCase();return q.every(w=>hay.includes(w))});
+ return xs.length?`<p class="count">${xs.length} recipe${xs.length>1?'s':''} · ones you can make now come first</p><div class="grid">${xs.map(x=>card(x,false,false)).join('')}</div>`:'<p class="empty">No recipes match. Try a different word or filter.</p>'}
+function recipes(){const afc=R.filter(r=>r.af).length;return`<section class="band"><div class="wrap"><h1 style="font-size:clamp(30px,4vw,40px);line-height:1.05;margin:0 0 6px">All recipes <small>${R.length} easy recipes · ${afc} use the air fryer</small></h1><p class="fine" style="margin:0 0 16px;font-size:15px">Search by dish or ingredient. Swaps are automatic: chicken thighs for breasts, ground turkey for beef, buns for bread.</p><div class="rbar"><label class="sr" for="rq">Search recipes</label><input id="rq" type="search" autocomplete="off" placeholder="Search: chicken, tacos, potatoes…" value="${esc(S.rq)}"><div class="chips">${RF.map(([v,l])=>`<button class="chip${S.rf===v?' on':''}" data-act="rf" data-v="${v}">${l}</button>`).join('')}</div></div><div id="rres">${recipeResults()}</div></div></section>`}
+function list(){const done=S.list.filter(l=>l.done).length;return`<section class="hero band sm"><div class="wrap"><h1>Shopping list</h1><p class="lede">Check items off as you shop, then move them straight into your fridge.</p><form class="add" data-form="list"><label class="sr" for="in-l">Add to list</label><input id="in-l" list="ings" autocomplete="off" placeholder="Add an item"><button class="btn">Add</button></form></div></section><section class="band"><div class="wrap narrow">${S.list.length?`<ul class="list">${S.list.map(l=>`<li class="${l.done?'done':''}"><label><input type="checkbox" data-act="li" data-id="${esc(l.id)}"${l.done?' checked':''}><span>${esc(l.name)}</span></label><button class="x" data-act="lrm" data-id="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">×</button></li>`).join('')}</ul><div class="acts" style="margin-top:18px"><button class="btn" data-act="copy">Copy list</button>${done?`<button class="btn red" data-act="bought">Move ${done} checked to fridge</button><button class="btn ghost" data-act="lclear">Remove checked</button>`:''}</div>`:'<p class="empty">Your list is empty. Tap “Add missing to list” on any recipe, or type items above.</p>'}</div></section>`}
+const VIEWS={tonight,fridge,recipes,list};
+function render(){let v=location.hash.slice(1);if(!VIEWS[v])v='tonight';
+ const open=S.list.filter(l=>!l.done).length;
+ document.getElementById('nav').innerHTML=[['tonight','Tonight'],['fridge','Fridge',S.items.length],['recipes','Recipes'],['list','List',open]].map(([k,l,c])=>`<a href="#${k}"${v===k?' aria-current="page"':''}>${l}${c?`<b>${c}</b>`:''}</a>`).join('');
+ document.getElementById('main').innerHTML=VIEWS[v]()}
+function toast(msg,undo){const t=document.getElementById('toast');t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button type="button" id="undo">Undo</button>':''}`;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),undo?6000:2800);if(undo)document.getElementById('undo').onclick=()=>{undo();t.classList.remove('show')}}
+function addList(n){if(S.list.some(l=>l.name.toLowerCase()===n.toLowerCase()))return 0;S.list.push({id:uid(),name:n,done:false});return 1}
+function copyText(txt){const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'List copied':'Copy blocked here — select the items and copy them by hand')};try{navigator.clipboard.writeText(txt).then(()=>toast('List copied'),fb)}catch(e){fb()}}
+document.getElementById('ings').innerHTML=Object.values(NAME).map(n=>`<option value="${esc(n)}">`).join('');
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();const inp=f.querySelector('input'),v=inp.value.trim(),id=inp.id;if(!v)return;
+ if(f.dataset.form==='add')addText(v);else{const c=v.split(',').map(s=>s.trim()).filter(Boolean).reduce((a,n)=>a+addList(n),0);toast(c?'Added to list':'Already on your list');save();render()}
+ const n=document.getElementById(id);if(n){n.value='';n.focus()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const a=b.dataset.act,id=b.dataset.id;
+ if(a==='quick'){addText(NAME[b.dataset.k]);return}
+ if(a==='copy'){const txt=S.list.filter(l=>!l.done).map(l=>'- '+l.name).join('\n');if(txt)copyText('Shopping list\n'+txt);else toast('Nothing left to buy');return}
+ if(a==='use')S.use=id||null;
+ else if(a==='time')S.time=b.dataset.v;
+ else if(a==='rf')S.rf=b.dataset.v;
+ else if(a==='tomiss'){const m=match(R[+b.dataset.r]);const c=m.miss.reduce((s,k)=>s+addList(NAME[k]),0);toast(c?'Added '+c+' to your shopping list':'Already on your list')}
+ else if(a==='cooked'){const r=R[+b.dataset.r],m=match(r),gone=m.hv.map(h=>h[1]).filter(i=>aged(i.k)),snap=JSON.stringify(S.items);S.items=S.items.filter(i=>!gone.includes(i));toast(gone.length?'Enjoy! Cleared '+gone.map(i=>i.name.toLowerCase()).join(', ')+' from your fridge.':'Enjoy your '+r.n+'!',gone.length?()=>{S.items=JSON.parse(snap);save();render()}:null)}
+ else if(a==='rm'){const it=S.items.find(i=>i.id===id);S.items=S.items.filter(i=>i.id!==id);if(it)toast('Removed '+it.name,()=>{S.items.push(it);save();render()})}
+ else if(a==='samplex'){S.items=[];S.sample=false;S.use=null}
+ else if(a==='clearask')confirmClear=true;
+ else if(a==='clearno')confirmClear=false;
+ else if(a==='clearyes'){S.items=[];S.use=null;S.sample=false;confirmClear=false}
+ else if(a==='lrm')S.list=S.list.filter(l=>l.id!==id);
+ else if(a==='bought'){const got=S.list.filter(l=>l.done);got.forEach(l=>addOne(l.name,true));S.list=S.list.filter(l=>!l.done);toast('Moved '+got.length+' item'+(got.length>1?'s':'')+' into your fridge')}
+ else if(a==='lclear')S.list=S.list.filter(l=>!l.done);
+ else return;
+ save();render()});
+document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act;
+ if(a==='af')S.af=t.checked;
+ else if(a==='li'){const l=S.list.find(l=>l.id===t.dataset.id);if(l)l.done=t.checked}
+ else if(a==='age'){const i=S.items.find(i=>i.id===t.dataset.id);if(i)i.at=Date.now()-(+t.value)*DAY}
+ else return;save();render()});
+document.addEventListener('input',e=>{if(e.target.id==='rq'){S.rq=e.target.value;document.getElementById('rres').innerHTML=recipeResults();save()}});
+window.addEventListener('hashchange',()=>{confirmClear=false;render();window.scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>
