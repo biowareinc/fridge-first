@@ -207,6 +207,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc);flex:none}
 .steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;font-size:17px}
 .steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--acci);display:grid;place-items:center;font-weight:700;font-size:15px}
 .dacts{display:grid;gap:8px;margin-top:22px}
+.nutb{margin-top:12px}.nutp{margin-top:10px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px}.nsv{margin:0 0 10px;font-size:15px}.nut{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.nut div{background:var(--soft);border-radius:12px;padding:10px 2px;text-align:center}.nut b{display:block;font-family:var(--hf);font-weight:var(--hw);font-size:19px;color:var(--head);white-space:nowrap}.nut small{font-size:12px;color:var(--mut)}
 /* look picker */
 .looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 .lk{font:inherit;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:22px;padding:10px 10px 14px;cursor:pointer;display:grid;gap:4px}
@@ -603,13 +604,180 @@ function tonightNight(){const p=picks(),tp=tonightPlan(),tx=tp?{r:tp,m:match(tp)
  const p2={...p,more:p.more};return o+(p.more.length||p.near.length||p.sides.length?moreSecs(p2).replace('<h2>More you can make now</h2>',''):'<p class="sub">Add more ingredients to see more ideas.</p>')}
 const tonight=()=>S.look==='garden'?tonightGarden():S.look==='night'?tonightNight():tonightClassic();
 // ---- Recipe page
+// ---- Nutrition: one line per recipe, in recipe order. Serving|calories|protein g|carbs g|fat g. Estimates for the needed ingredients only.
+const NUT=`1 quesadilla (1 large tortilla, 3 oz beef)|520|30|36|28
+1 bowl (1 cup rice, 4 oz beef)|560|28|52|25
+about 1½ cups (1½ oz chips, ⅓ cup cheese)|430|15|34|26
+1 burger (4 oz patty, cheese, bun)|480|28|28|28
+1 wrap|560|29|42|30
+4 meatballs (about 4 oz)|300|23|8|19
+about 1½ cups|380|27|14|24
+1 stuffed pepper|360|22|28|17
+3 taquitos|390|21|33|19
+1 breast (about 6 oz cooked)|280|52|0|7
+4 tenders (about 5 oz)|330|38|18|11
+1 wrap|430|34|36|15
+2 fajitas (2 small tortillas, 4 oz chicken)|420|34|42|12
+about 1 cup (5 oz chicken)|320|38|22|8
+1 cutlet (about 6 oz) with sauce and cheese|450|48|22|18
+1 quesadilla|530|35|48|21
+2 thighs (about 6 oz meat, skin on)|440|36|0|32
+6 wing pieces|430|36|0|31
+1 bowl (1 cup rice, 5 oz chicken)|520|40|66|8
+1 wrap|460|34|35|20
+about 2 cups (5 oz chicken plus vegetables)|330|40|14|12
+1 stuffed breast|390|50|4|19
+1 large salad (about 3 cups, 4 oz chicken)|380|36|20|17
+about 1½ cups|560|38|52|21
+about 1½ cups|400|13|58|12
+about 1½ cups (1 sausage link)|380|16|12|30
+about 1½ cups|440|16|30|28
+about 1½ cups|360|15|14|27
+1 hot dog in a bun|310|11|24|18
+2 pieces|320|9|22|22
+3 slices|130|9|0|10
+1 sandwich|420|15|30|27
+1 sandwich|430|24|28|24
+1 chop (about 6 oz)|340|38|12|15
+2 pockets|420|17|26|27
+3 sliders|450|24|42|20
+1 tortilla pizza|360|16|34|17
+1 piece (about 6 inches)|380|17|44|14
+2 calzones|400|13|30|25
+1 fillet (about 6 oz)|350|34|0|22
+1 bowl (1 cup rice, 5 oz salmon)|600|35|60|22
+2 tacos|380|24|40|13
+about 6 oz (10–12 large shrimp)|240|30|2|12
+about 1 cup (4 oz)|250|22|20|8
+1 fillet (about 6 oz)|200|36|1|6
+1 sandwich|430|30|42|14
+1 fillet plus 1 cup fries|500|34|52|16
+1 burrito|450|22|36|24
+3 egg bites (2 eggs)|220|15|2|17
+6 sticks (2 slices of bread)|290|11|36|11
+1 toast with 1 egg|310|12|24|19
+about 1 cup (5 oz)|220|17|10|12
+1 burger (4 oz patty, bun)|380|27|26|18
+3 lettuce wraps (4 oz turkey)|300|28|8|17
+1 large salad (about 3 cups, 4 oz beef)|460|27|22|29
+about 6 oz|380|40|1|23
+1 sandwich|580|38|40|29
+1 quesadilla|470|21|52|19
+1 burrito|440|19|52|17
+about 1½ cups|560|22|56|27
+1 sandwich|440|29|28|23
+1 sandwich|400|15|30|25
+about 1½ cups|450|14|38|27
+about 1½ cups|480|14|42|28
+1 loaded potato|420|14|48|19
+1 cup|180|4|32|5
+1 cup (about 4 oz)|190|4|34|5
+1 cup|170|2|32|5
+1 cup|90|4|8|5
+1 cup|110|4|11|6
+1 cup|100|5|6|6
+1 cup|80|2|9|4
+1 cup|90|3|8|5
+1 cup|90|4|5|7
+1 ear with butter|140|4|22|4
+1 cup|120|1|20|4
+1 cup|100|4|15|3
+2 slices|300|10|30|16
+3 sticks|300|20|16|17
+1 cup|130|0|30|2
+2 donuts|320|4|40|16
+2 eggs plus 1 slice of toast|290|15|16|18
+2 tacos|350|17|28|18
+1 omelet (3 eggs)|400|30|3|29
+1 sandwich|380|15|28|23
+about 1½ cups with 1 egg|330|12|36|15
+2 thighs (about 6 oz meat, skin on)|500|36|16|32
+6 wing pieces|440|36|1|32
+8 nuggets (about 5 oz)|320|36|18|11
+3 taquitos|380|25|32|16
+1 quesadilla|620|40|36|34
+1 mini loaf (about 5 oz)|330|26|12|19
+1 chimichanga|560|30|46|28
+1 sandwich|580|33|30|36
+2 fajitas (2 small tortillas, 4 oz steak)|460|32|42|18
+1 chop (about 6 oz)|380|40|16|16
+about 2 cups (1 sausage link plus vegetables)|400|16|16|30
+1 fillet (about 6 oz)|400|35|12|22
+2 tacos|340|28|34|10
+2 patties|260|28|12|11
+1 quesadilla|520|22|38|31
+2 boats (1 zucchini)|360|19|14|26
+1 quesadilla|460|24|36|24
+2 egg cups|240|17|1|18
+2 eggs|140|12|1|10
+2 slices|260|5|38|10
+1 cup (about 6 wedges)|190|4|34|5
+1 cup (about 12 tots)|220|2|28|11
+1 medium sweet potato with butter|160|2|30|4
+1 cup|80|3|7|5
+4 mushrooms|160|5|6|13
+2 bundles|150|7|7|10
+4 halves|180|5|4|16
+3 knots|240|4|28|12
+about 12 chips (1 tortilla)|170|4|26|6
+1 hand pie|200|2|26|10
+1 cup|300|8|50|7
+1 cup|290|6|52|6
+1 cup|340|9|48|12
+1 thigh plus 1 cup rice|520|30|50|21
+¾ cup (beans only)|170|8|27|3
+1 mound (about 1 cup)|450|8|58|22
+1 mound plus 4 oz shrimp|560|28|62|22
+1 mound plus 4 oz chicken|600|36|62|23
+1 mound plus 5 oz steak|720|40|58|36
+5 pieces (½ plantain)|190|1|36|6
+5 slices (½ plantain)|180|1|38|4
+1 thigh plus 1 cup stew (no rice)|380|27|20|21
+about 5 oz steak with onions|330|34|6|18
+1 chop (about 6 oz)|310|38|1|16
+2 skewers (about 5 oz chicken)|360|32|12|20
+1 cup (no rice)|360|24|14|23
+2 eggs with ham|240|18|3|17
+about 5 oz|380|33|1|27
+1 pastel|300|10|34|14
+2 empanadillas|460|18|40|25
+2 cups|430|28|46|14
+1 cup (no rice)|330|34|10|17
+1 cup (no rice)|380|24|18|23
+1 cup|290|8|50|6
+¾ cup (beans only)|190|9|28|5
+about 5 oz|370|33|2|25
+1 sandwich|560|36|46|25
+1 sandwich|580|34|52|25
+1 steak (about 5 oz) with onions|300|34|4|16
+1 cup|360|36|6|21
+2 thighs (about 6 oz meat, skin on)|460|36|4|32
+1 thigh plus 1 cup stew (no rice)|400|27|24|21
+about 5 oz|420|32|3|31
+1 cup|350|2|58|12
+2 potato balls|420|17|46|18
+3 croquetas|240|11|20|13
+1 pastelito|230|3|32|10
+2 eggs with sauce|230|14|10|15
+1 piece (about 6 inches)|260|6|34|11
+1 cup rice plus 1 fried egg|340|11|50|10
+1 cup|420|19|36|22
+2 cups|300|24|28|10
+1 cup (about 5 oz shrimp, no rice)|240|28|12|9
+1 burger|560|30|34|33
+about 1½ cups (no rice)|440|36|28|20
+about 1 cup (½ plantain)|170|1|34|5
+¾ cup|250|7|44|5`.split('\n').map(l=>{const [sv,cal,p,c,f]=l.split('|');return{sv,cal:+cal,p:+p,c:+c,f:+f}});
+let nutOpen=null;
+function nutBlock(r){const n=NUT[r.id];if(!n)return'';const on=nutOpen===r.id;
+ return`<button class="btn ghost nutb" data-act="nut" data-r="${r.id}" aria-expanded="${on}">${on?'Hide nutrition':'Nutrition per serving'}</button>${on?`<div class="nutp"><p class="nsv"><b>Serving:</b> ${esc(n.sv)}</p><div class="nut"><div><b>${n.cal}</b><small>Calories</small></div><div><b>${n.p} g</b><small>Protein</small></div><div><b>${n.c} g</b><small>Carbs</small></div><div><b>${n.f} g</b><small>Fat</small></div></div><p class="fine">Approximate values, estimated from typical ingredients and the amounts in the steps. Optional add-ons${bare(r)?', the suggested side':''} and anything served alongside are not included. Not for medical use.</p></div>`:''}`}
 function sideBlock(r){if(!bare(r))return'';const sl=weekSlots().find(s=>{const p=planned(s.key);return p&&p.r===r.id&&!p.done});let sid,lab;
  if(sl){sid=planned(sl.key).s;lab='Side for '+dayName(sl.d)+' '+MNAME[sl.m].toLowerCase()}else{if(sideTmp.r!==r.id||!R[sideTmp.s])sideTmp={r:r.id,s:pickSide(r),skip:[]};sid=sideTmp.s;lab='Add a side'}
  const x=R[sid];if(!x)return'';
  return`<h2>${lab}</h2><p class="fine" style="font-size:14px;margin:-6px 0 10px">This dish has no vegetable or starch of its own, so here is one to go with it.</p><div class="rows">${row({r:x,m:match(x)})}</div><button class="btn ghost" style="margin-top:10px" data-act="sideswap" data-r="${r.id}"${sl?` data-key="${sl.key}"`:''}>Another side</button>`}
 function recipe(r){const m=match(r),n=m.miss.length;
  const hv=m.hv.map(([k,i])=>`<span class="ing${m.old&&i.id===m.old.id&&m.max>=3?' old':''}">${esc(i.name)}${i.k!==k?' <small>for '+esc(NAME[k].toLowerCase())+'</small>':''}</span>`).join(''),ms=m.miss.map(k=>`<span class="ing miss">${esc(NAME[k])}</span>`).join(''),op=m.op.map(i=>`<span class="ing op">+ ${esc(i.name)}</span>`).join('');
- return`<div class="detail"><button class="backl" data-act="back">${ICON.chev}Back</button><span class="dimg">${art(r)}<span class="tb">${ICON.clock}${tm(r.t)}</span></span><h1>${esc(r.n)}</h1><div class="pills">${n?`<span class="tag need">Need ${n}</span>`:'<span class="tag ok">Ready now</span>'}<span class="pill">${how(r)}</span><span class="pill">${{m:'Dinner',b:'Breakfast',s:'Side',d:'Snack'}[r.ty]}</span></div><p class="sub">${esc(why(m))}</p>
+ return`<div class="detail"><button class="backl" data-act="back">${ICON.chev}Back</button><span class="dimg">${art(r)}<span class="tb">${ICON.clock}${tm(r.t)}</span></span><h1>${esc(r.n)}</h1><div class="pills">${n?`<span class="tag need">Need ${n}</span>`:'<span class="tag ok">Ready now</span>'}<span class="pill">${how(r)}</span><span class="pill">${{m:'Dinner',b:'Breakfast',s:'Side',d:'Snack'}[r.ty]}</span></div><p class="sub">${esc(why(m))}</p>${nutBlock(r)}
  <h2>Ingredients</h2><div class="ings">${hv}${ms}${op}</div>${m.nice.length?`<p class="fine" style="font-size:14px">Nice to add: ${m.nice.slice(0,5).map(k=>esc(NAME[k].toLowerCase())).join(', ')}</p>`:''}
  ${sideBlock(r)}<h2>Steps</h2><ol class="steps">${r.st.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol><p class="fine">${r.pk?PACKS[S.packs.find(k=>inPk(r,k))||r.pk.split(',')[0]].a:'Assumes salt, pepper, oil or cooking spray and basic spices.'}${r.af?' Air fryers vary, so check at the low end of the time.':''}</p>
  <div class="dacts">${n?`<button class="btn" data-act="tomiss" data-r="${r.id}">Add ${n} missing to shopping list</button>`:`<button class="btn" data-act="cooked" data-r="${r.id}">I cooked this</button>`}${'mb'.includes(r.ty)?`<button class="btn ghost" data-act="toweek" data-r="${r.id}">${ICON.cal}Add to week</button>`:''}</div></div>`}
@@ -780,6 +948,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='quick'){addText(NAME[b.dataset.k]);return}
  if(a==='back'){if(history.length>1)history.back();else location.hash='#tonight';return}
  if(a==='day'){goDay=b.dataset.day;if(location.hash==='#week')render();else location.hash='#week';return}
+ if(a==='nut'){const i=+b.dataset.r;nutOpen=nutOpen===i?null:i;render();return}
  if(a==='planweek'){const n=fillWeek();save();if(n)toast('Planned '+n+' meal'+(n>1?'s':''));location.hash='#week';return}
  if(a==='copy'){const txt=S.list.filter(l=>!l.done).map(l=>'- '+l.name).join('\n');if(txt)copyText('Shopping list\n'+txt);else toast('Nothing left to buy');return}
  if(a==='wshare'){const txt=weekText();if(navigator.share)navigator.share({title:'Meals this week',text:txt}).catch(()=>{});else copyText(txt,'Week copied — paste it in the family chat');return}
