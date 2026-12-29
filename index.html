@@ -207,6 +207,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc);flex:none}
 .steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;font-size:17px}
 .steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--acci);display:grid;place-items:center;font-weight:700;font-size:15px}
 .dacts{display:grid;gap:8px;margin-top:22px}
+.addb{font:inherit;font-size:15px;font-weight:600;min-height:38px;padding:6px 13px;border-radius:11px;background:none;border:1.5px solid var(--line);color:var(--ink);cursor:pointer}.addb.on{border-style:dashed;color:var(--mut);cursor:default;font-weight:500}
 .nutb{margin-top:12px}.nutp{margin-top:10px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px}.nsv{margin:0 0 10px;font-size:15px}.nut{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.nut div{background:var(--soft);border-radius:12px;padding:10px 2px;text-align:center}.nut b{display:block;font-family:var(--hf);font-weight:var(--hw);font-size:19px;color:var(--head);white-space:nowrap}.nut small{font-size:12px;color:var(--mut)}
 /* look picker */
 .looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
@@ -778,7 +779,7 @@ function sideBlock(r){if(!bare(r))return'';const sl=weekSlots().find(s=>{const p
 function recipe(r){const m=match(r),n=m.miss.length;
  const hv=m.hv.map(([k,i])=>`<span class="ing${m.old&&i.id===m.old.id&&m.max>=3?' old':''}">${esc(i.name)}${i.k!==k?' <small>for '+esc(NAME[k].toLowerCase())+'</small>':''}</span>`).join(''),ms=m.miss.map(k=>`<span class="ing miss">${esc(NAME[k])}</span>`).join(''),op=m.op.map(i=>`<span class="ing op">+ ${esc(i.name)}</span>`).join('');
  return`<div class="detail"><button class="backl" data-act="back">${ICON.chev}Back</button><span class="dimg">${art(r)}<span class="tb">${ICON.clock}${tm(r.t)}</span></span><h1>${esc(r.n)}</h1><div class="pills">${n?`<span class="tag need">Need ${n}</span>`:'<span class="tag ok">Ready now</span>'}<span class="pill">${how(r)}</span><span class="pill">${{m:'Dinner',b:'Breakfast',s:'Side',d:'Snack'}[r.ty]}</span></div><p class="sub">${esc(why(m))}</p>${nutBlock(r)}
- <h2>Ingredients</h2><div class="ings">${hv}${ms}${op}</div>${m.nice.length?`<p class="fine" style="font-size:14px">Nice to add: ${m.nice.slice(0,5).map(k=>esc(NAME[k].toLowerCase())).join(', ')}</p>`:''}
+ <h2>Ingredients</h2><div class="ings">${hv}${ms}${op}</div>${m.nice.length?`<p class="fine" style="font-size:14px;margin-top:12px">Nice to add. Tap one to put it on your shopping list:</p><div class="ings" style="margin-top:6px">${m.nice.slice(0,6).map(k=>onList(k)?`<button class="addb on" disabled>✓ ${esc(NAME[k])} · on list</button>`:`<button class="addb" data-act="nice" data-k="${k}">+ ${esc(NAME[k])}</button>`).join('')}</div>`:''}
  ${sideBlock(r)}<h2>Steps</h2><ol class="steps">${r.st.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol><p class="fine">${r.pk?PACKS[S.packs.find(k=>inPk(r,k))||r.pk.split(',')[0]].a:'Assumes salt, pepper, oil or cooking spray and basic spices.'}${r.af?' Air fryers vary, so check at the low end of the time.':''}</p>
  <div class="dacts">${n?`<button class="btn" data-act="tomiss" data-r="${r.id}">Add ${n} missing to shopping list</button>`:`<button class="btn" data-act="cooked" data-r="${r.id}">I cooked this</button>`}${'mb'.includes(r.ty)?`<button class="btn ghost" data-act="toweek" data-r="${r.id}">${ICON.cal}Add to week</button>`:''}</div></div>`}
 // ---- Fridge
@@ -968,6 +969,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='packsee'){S.rf='pk:'+b.dataset.v;S.rq='';save();location.hash='#recipes';return}
  else if(a==='look'){S.look=b.dataset.v;applyLook();toast(LOOKS.find(l=>l[0]===S.look)[1]+' is on')}
  else if(a==='rf')S.rf=b.dataset.v;
+ else if(a==='nice'){const k=b.dataset.k;if(NAME[k])toast(addList(NAME[k])?NAME[k]+' added to your shopping list':'Already on your list')}
  else if(a==='tomiss'){const m=match(R[+b.dataset.r]);const c=m.miss.reduce((s,k)=>s+addList(NAME[k]),0);toast(c?'Added '+c+' to your shopping list':'Already on your list')}
  else if(a==='cooked'){const r=R[+b.dataset.r],m=match(r),gone=m.hv.map(h=>h[1]).filter(i=>aged(i.k)),snap=JSON.stringify(S.items);S.items=S.items.filter(i=>!gone.includes(i));toast(gone.length?'Enjoy! Cleared '+gone.map(i=>i.name.toLowerCase()).join(', ')+' from your fridge.':'Enjoy your '+r.n+'!',gone.length?()=>{S.items=JSON.parse(snap);save();render()}:null)}
  else if(a==='rm'){const it=S.items.find(i=>i.id===id);S.items=S.items.filter(i=>i.id!==id);if(it)toast('Removed '+it.name,()=>{S.items.push(it);save();render()})}
