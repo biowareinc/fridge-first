@@ -605,7 +605,7 @@ function tonightNight(){const p=picks(),tp=tonightPlan(),tx=tp?{r:tp,m:match(tp)
  const p2={...p,more:p.more};return o+(p.more.length||p.near.length||p.sides.length?moreSecs(p2).replace('<h2>More you can make now</h2>',''):'<p class="sub">Add more ingredients to see more ideas.</p>')}
 const tonight=()=>S.look==='garden'?tonightGarden():S.look==='night'?tonightNight():tonightClassic();
 // ---- Recipe page
-// ---- Nutrition: one line per recipe, in recipe order. Serving|calories|protein g|carbs g|fat g|sodium mg|saturated fat g|cholesterol mg|fiber g|sugars g. Estimates for the needed ingredients only.
+// ---- Nutrition: one line per recipe, in recipe order. Anchor ingredients (chicken thighs, 80/20 ground beef, pork shoulder, salmon, green plantain, yuca, flour tortillas, rice, cheddar) were checked against USDA FoodData Central figures, Dec 2026. Serving|calories|protein g|carbs g|fat g|sodium mg|saturated fat g|cholesterol mg|fiber g|sugars g. Estimates for the needed ingredients only.
 const NUT=`1 quesadilla (1 large tortilla, 3 oz beef)|520|30|36|28|980|13|95|2|2
 1 bowl (1 cup rice, 4 oz beef)|560|28|52|25|620|9|80|2|2
 about 1½ cups (1½ oz chips, ⅓ cup cheese)|430|15|34|26|720|10|35|3|2
@@ -622,8 +622,8 @@ about 1½ cups|380|27|14|24|900|9|80|3|4
 about 1 cup (5 oz chicken)|320|38|22|8|820|2|105|0|18
 1 cutlet (about 6 oz) with sauce and cheese|450|48|22|18|900|7|190|2|5
 1 quesadilla|530|35|48|21|1150|10|110|2|12
-2 thighs (about 6 oz meat, skin on)|440|36|0|32|460|9|190|0|0
-6 wing pieces|430|36|0|31|480|9|150|0|0
+2 thighs (about 6 oz meat, skin on)|395|40|0|26|460|7|160|0|0
+6 wing pieces|370|34|0|25|480|7|105|0|0
 1 bowl (1 cup rice, 5 oz chicken)|520|40|66|8|1100|2|105|1|14
 1 wrap|460|34|35|20|920|4|95|2|2
 about 2 cups (5 oz chicken plus vegetables)|330|40|14|12|480|2|105|4|5
@@ -645,10 +645,10 @@ about 1½ cups|360|15|14|27|900|10|65|4|6
 1 tortilla pizza|360|16|34|17|780|8|35|2|4
 1 piece (about 6 inches)|380|17|44|14|820|7|30|3|5
 2 calzones|400|13|30|25|860|11|25|1|7
-1 fillet (about 6 oz)|350|34|0|22|380|4|95|0|0
-1 bowl (1 cup rice, 5 oz salmon)|600|35|60|22|880|4|80|1|10
+1 fillet (about 6 oz)|350|38|0|21|380|4|105|0|0
+1 bowl (1 cup rice, 5 oz salmon)|560|36|60|19|880|4|90|1|10
 2 tacos|380|24|40|13|720|3|150|3|3
-about 6 oz (10–12 large shrimp)|240|30|2|12|620|7|300|0|0
+about 6 oz (10–12 large shrimp)|270|40|2|12|620|7|350|0|0
 about 1 cup (4 oz)|250|22|20|8|560|2|205|1|1
 1 fillet (about 6 oz)|200|36|1|6|420|1|95|0|0
 1 sandwich|430|30|42|14|720|3|115|2|5
@@ -692,8 +692,8 @@ about 1½ cups|480|14|42|28|780|11|45|4|2
 1 omelet (3 eggs)|400|30|3|29|820|13|600|0|2
 1 sandwich|380|15|28|23|900|10|210|1|3
 about 1½ cups with 1 egg|330|12|36|15|420|4|190|4|2
-2 thighs (about 6 oz meat, skin on)|500|36|16|32|760|9|190|0|13
-6 wing pieces|440|36|1|32|520|9|150|0|0
+2 thighs (about 6 oz meat, skin on)|455|40|15|26|760|7|160|0|12
+6 wing pieces|375|34|1|25|520|7|105|0|0
 8 nuggets (about 5 oz)|320|36|18|11|560|2|150|1|1
 3 taquitos|380|25|32|16|640|6|70|3|1
 1 quesadilla|620|40|36|34|1350|14|135|2|2
@@ -703,7 +703,7 @@ about 1½ cups with 1 egg|330|12|36|15|420|4|190|4|2
 2 fajitas (2 small tortillas, 4 oz steak)|460|32|42|18|760|6|70|4|5
 1 chop (about 6 oz)|380|40|16|16|560|5|150|1|1
 about 2 cups (1 sausage link plus vegetables)|400|16|16|30|820|10|65|4|6
-1 fillet (about 6 oz)|400|35|12|22|880|4|95|0|10
+1 fillet (about 6 oz)|400|38|12|21|880|4|105|0|10
 2 tacos|340|28|34|10|560|2|65|4|3
 2 patties|260|28|12|11|520|2|130|1|1
 1 quesadilla|520|22|38|31|1150|14|65|2|3
@@ -720,26 +720,26 @@ about 2 cups (1 sausage link plus vegetables)|400|16|16|30|820|10|65|4|6
 2 bundles|150|7|7|10|320|3|20|3|5
 4 halves|180|5|4|16|240|9|45|1|2
 3 knots|240|4|28|12|640|6|20|1|3
-about 12 chips (1 tortilla)|170|4|26|6|380|2|0|1|1
+about 12 chips (1 tortilla)|180|4|24|6|380|2|0|1|1
 1 hand pie|200|2|26|10|260|4|5|1|10
 1 cup|300|8|50|7|680|1|0|4|2
 1 cup|290|6|52|6|620|1|0|2|3
 1 cup|340|9|48|12|860|4|35|1|2
-1 thigh plus 1 cup rice|520|30|50|21|820|5|105|2|3
+1 thigh plus 1 cup rice|500|28|50|20|820|5|95|2|3
 ¾ cup (beans only)|170|8|27|3|520|1|0|8|3
-1 mound (about 1 cup)|450|8|58|22|620|5|15|4|6
-1 mound plus 4 oz shrimp|560|28|62|22|980|6|160|5|8
-1 mound plus 4 oz chicken|600|36|62|23|900|5|90|5|8
-1 mound plus 5 oz steak|720|40|58|36|860|11|95|4|6
+1 mound (about 1 cup)|490|4|64|24|620|5|5|5|5
+1 mound plus 4 oz shrimp|625|29|68|26|980|6|215|5|7
+1 mound plus 4 oz chicken|700|40|68|29|900|6|100|5|7
+1 mound plus 5 oz steak|850|41|64|47|860|14|105|5|5
 5 pieces (½ plantain)|190|1|36|6|300|1|0|3|3
 5 slices (½ plantain)|180|1|38|4|10|1|0|3|20
-1 thigh plus 1 cup stew (no rice)|380|27|20|21|780|6|110|3|5
+1 thigh plus 1 cup stew (no rice)|350|23|19|20|780|5|100|3|5
 about 5 oz steak with onions|330|34|6|18|620|6|90|1|3
 1 chop (about 6 oz)|310|38|1|16|560|5|110|0|0
-2 skewers (about 5 oz chicken)|360|32|12|20|680|5|150|0|9
+2 skewers (about 5 oz chicken)|370|37|10|19|680|5|150|0|8
 1 cup (no rice)|360|24|14|23|760|9|80|2|4
 2 eggs with ham|240|18|3|17|620|5|400|0|1
-about 5 oz|380|33|1|27|620|10|125|0|0
+about 5 oz|415|33|1|30|620|11|128|0|0
 1 pastel|300|10|34|14|560|4|30|3|5
 2 empanadillas|460|18|40|25|760|9|55|2|2
 2 cups|430|28|46|14|820|5|75|6|8
@@ -747,15 +747,15 @@ about 5 oz|380|33|1|27|620|10|125|0|0
 1 cup (no rice)|380|24|18|23|740|9|80|2|8
 1 cup|290|8|50|6|520|1|5|6|2
 ¾ cup (beans only)|190|9|28|5|480|1|0|9|3
-about 5 oz|370|33|2|25|600|9|125|0|1
+about 5 oz|415|33|2|30|600|11|128|0|1
 1 sandwich|560|36|46|25|1500|11|105|2|4
 1 sandwich|580|34|52|25|820|8|85|3|5
 1 steak (about 5 oz) with onions|300|34|4|16|480|6|90|1|2
 1 cup|360|36|6|21|560|8|105|1|2
-2 thighs (about 6 oz meat, skin on)|460|36|4|32|620|9|190|0|2
-1 thigh plus 1 cup stew (no rice)|400|27|24|21|780|6|110|3|7
+2 thighs (about 6 oz meat, skin on)|410|40|3|26|620|7|160|0|2
+1 thigh plus 1 cup stew (no rice)|370|23|24|20|780|5|100|3|7
 about 5 oz|420|32|3|31|640|11|120|0|1
-1 cup|350|2|58|12|320|2|0|4|4
+1 cup|330|2|51|14|320|2|0|2|2
 2 potato balls|420|17|46|18|520|6|110|4|3
 3 croquetas|240|11|20|13|560|6|70|1|3
 1 pastelito|230|3|32|10|240|4|10|1|16
