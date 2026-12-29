@@ -523,16 +523,16 @@ Mariquitas|d|15|1|plantain|garlic,lime|Peel the green plantains and slice them a
 Arroz con Leche|d|40|0|rice,milk|lemon,raisins|Simmer ½ cup short- or medium-grain rice in 1½ cups water with a cinnamon stick and a strip of lemon peel for 15 min, until the water is absorbed.~Add 3 cups milk, ⅓ cup sugar and a pinch of salt. Simmer on low for 20–25 min, stirring often, until thick and creamy.~Stir in 1 tsp vanilla and any raisins. Serve warm or cold with ground cinnamon on top.|cu`.trim().split('\n').map((l,i)=>{const [n,ty,t,af,need,opt,st,pk]=l.split('|');return{id:i,n,ty,t:+t,af:af==='1',need:need?need.split(','):[],opt:opt?opt.split(','):[],st:st.split('~'),pk:pk||''}});
 const how=r=>{const x=r.st.join(' ');return r.af?'Air fryer':/\boven\b/i.test(x)&&!/skillet|caldero|\bpot\b/i.test(x)?'Oven':'Stovetop'};
 const tm=t=>t>=120?(t%60?(t/60).toFixed(1):t/60)+' hr':t+' min';
-const inPk=(r,k)=>r.pk.split(',').includes(k),RA=()=>R.filter(r=>!r.pk||S.packs.some(k=>inPk(r,k))),ingOn=k=>!PKING[k]||PKING[k].some(p=>S.packs.includes(p));
+const inPk=(r,k)=>r.pk.split(',').includes(k),RA=()=>R.filter(r=>(!r.pk||S.packs.some(k=>inPk(r,k)))&&dietOK(r)),ingOn=k=>!PKING[k]||PKING[k].some(p=>S.packs.includes(p));
 const EQ={marinara:['tomatosauce'],mojo:['lime','lemon'],pinkbeans:['beans'],chicken:['thighs'],thighs:['chicken'],beef:['turkey'],turkey:['beef'],crescent:['biscuits'],biscuits:['crescent'],bread:['buns'],buns:['bread']};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const blank=()=>({items:[],list:[],time:'any',af:false,use:null,rf:'all',rq:'',sample:false,plan:{},pm:['d'],waf:false,look:'classic',packs:[]});
+const blank=()=>({items:[],list:[],time:'any',af:false,use:null,rf:'all',rq:'',sample:false,plan:{},pm:['d'],waf:false,look:'classic',packs:[],diet:[]});
 function sample(){const n=Date.now(),mk=(k,d)=>({id:k+'-'+n,k,name:NAME[k],at:n-d*DAY});return{...blank(),sample:true,items:[mk('beef',5),mk('tortillas',3),mk('onion',2),mk('cheese',1),mk('sourcream',1),mk('salsa',0),mk('rice',0),mk('chips',0)]}}
 let S=null,confirmClear=false,tt=0;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!Array.isArray(S.items))S=sample();
-S={...blank(),...S};if(!S.plan||typeof S.plan!=='object')S.plan={};if(!Array.isArray(S.pm)||!S.pm.length)S.pm=['d'];S.packs=Array.isArray(S.packs)?S.packs.filter(k=>PACKS[k]):[];
+S={...blank(),...S};if(!S.plan||typeof S.plan!=='object')S.plan={};if(!Array.isArray(S.pm)||!S.pm.length)S.pm=['d'];S.packs=Array.isArray(S.packs)?S.packs.filter(k=>PACKS[k]):[];S.diet=Array.isArray(S.diet)?S.diet.filter(k=>typeof k==='string'):[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}touch()};
 const age=i=>Math.max(0,Math.floor((Date.now()-i.at)/DAY));
 const ageTxt=d=>d===0?'today':d===1?'1 day':d+' days';
@@ -605,173 +605,184 @@ function tonightNight(){const p=picks(),tp=tonightPlan(),tx=tp?{r:tp,m:match(tp)
  const p2={...p,more:p.more};return o+(p.more.length||p.near.length||p.sides.length?moreSecs(p2).replace('<h2>More you can make now</h2>',''):'<p class="sub">Add more ingredients to see more ideas.</p>')}
 const tonight=()=>S.look==='garden'?tonightGarden():S.look==='night'?tonightNight():tonightClassic();
 // ---- Recipe page
-// ---- Nutrition: one line per recipe, in recipe order. Serving|calories|protein g|carbs g|fat g. Estimates for the needed ingredients only.
-const NUT=`1 quesadilla (1 large tortilla, 3 oz beef)|520|30|36|28
-1 bowl (1 cup rice, 4 oz beef)|560|28|52|25
-about 1½ cups (1½ oz chips, ⅓ cup cheese)|430|15|34|26
-1 burger (4 oz patty, cheese, bun)|480|28|28|28
-1 wrap|560|29|42|30
-4 meatballs (about 4 oz)|300|23|8|19
-about 1½ cups|380|27|14|24
-1 stuffed pepper|360|22|28|17
-3 taquitos|390|21|33|19
-1 breast (about 6 oz cooked)|280|52|0|7
-4 tenders (about 5 oz)|330|38|18|11
-1 wrap|430|34|36|15
-2 fajitas (2 small tortillas, 4 oz chicken)|420|34|42|12
-about 1 cup (5 oz chicken)|320|38|22|8
-1 cutlet (about 6 oz) with sauce and cheese|450|48|22|18
-1 quesadilla|530|35|48|21
-2 thighs (about 6 oz meat, skin on)|440|36|0|32
-6 wing pieces|430|36|0|31
-1 bowl (1 cup rice, 5 oz chicken)|520|40|66|8
-1 wrap|460|34|35|20
-about 2 cups (5 oz chicken plus vegetables)|330|40|14|12
-1 stuffed breast|390|50|4|19
-1 large salad (about 3 cups, 4 oz chicken)|380|36|20|17
-about 1½ cups|560|38|52|21
-about 1½ cups|400|13|58|12
-about 1½ cups (1 sausage link)|380|16|12|30
-about 1½ cups|440|16|30|28
-about 1½ cups|360|15|14|27
-1 hot dog in a bun|310|11|24|18
-2 pieces|320|9|22|22
-3 slices|130|9|0|10
-1 sandwich|420|15|30|27
-1 sandwich|430|24|28|24
-1 chop (about 6 oz)|340|38|12|15
-2 pockets|420|17|26|27
-3 sliders|450|24|42|20
-1 tortilla pizza|360|16|34|17
-1 piece (about 6 inches)|380|17|44|14
-2 calzones|400|13|30|25
-1 fillet (about 6 oz)|350|34|0|22
-1 bowl (1 cup rice, 5 oz salmon)|600|35|60|22
-2 tacos|380|24|40|13
-about 6 oz (10–12 large shrimp)|240|30|2|12
-about 1 cup (4 oz)|250|22|20|8
-1 fillet (about 6 oz)|200|36|1|6
-1 sandwich|430|30|42|14
-1 fillet plus 1 cup fries|500|34|52|16
-1 burrito|450|22|36|24
-3 egg bites (2 eggs)|220|15|2|17
-6 sticks (2 slices of bread)|290|11|36|11
-1 toast with 1 egg|310|12|24|19
-about 1 cup (5 oz)|220|17|10|12
-1 burger (4 oz patty, bun)|380|27|26|18
-3 lettuce wraps (4 oz turkey)|300|28|8|17
-1 large salad (about 3 cups, 4 oz beef)|460|27|22|29
-about 6 oz|380|40|1|23
-1 sandwich|580|38|40|29
-1 quesadilla|470|21|52|19
-1 burrito|440|19|52|17
-about 1½ cups|560|22|56|27
-1 sandwich|440|29|28|23
-1 sandwich|400|15|30|25
-about 1½ cups|450|14|38|27
-about 1½ cups|480|14|42|28
-1 loaded potato|420|14|48|19
-1 cup|180|4|32|5
-1 cup (about 4 oz)|190|4|34|5
-1 cup|170|2|32|5
-1 cup|90|4|8|5
-1 cup|110|4|11|6
-1 cup|100|5|6|6
-1 cup|80|2|9|4
-1 cup|90|3|8|5
-1 cup|90|4|5|7
-1 ear with butter|140|4|22|4
-1 cup|120|1|20|4
-1 cup|100|4|15|3
-2 slices|300|10|30|16
-3 sticks|300|20|16|17
-1 cup|130|0|30|2
-2 donuts|320|4|40|16
-2 eggs plus 1 slice of toast|290|15|16|18
-2 tacos|350|17|28|18
-1 omelet (3 eggs)|400|30|3|29
-1 sandwich|380|15|28|23
-about 1½ cups with 1 egg|330|12|36|15
-2 thighs (about 6 oz meat, skin on)|500|36|16|32
-6 wing pieces|440|36|1|32
-8 nuggets (about 5 oz)|320|36|18|11
-3 taquitos|380|25|32|16
-1 quesadilla|620|40|36|34
-1 mini loaf (about 5 oz)|330|26|12|19
-1 chimichanga|560|30|46|28
-1 sandwich|580|33|30|36
-2 fajitas (2 small tortillas, 4 oz steak)|460|32|42|18
-1 chop (about 6 oz)|380|40|16|16
-about 2 cups (1 sausage link plus vegetables)|400|16|16|30
-1 fillet (about 6 oz)|400|35|12|22
-2 tacos|340|28|34|10
-2 patties|260|28|12|11
-1 quesadilla|520|22|38|31
-2 boats (1 zucchini)|360|19|14|26
-1 quesadilla|460|24|36|24
-2 egg cups|240|17|1|18
-2 eggs|140|12|1|10
-2 slices|260|5|38|10
-1 cup (about 6 wedges)|190|4|34|5
-1 cup (about 12 tots)|220|2|28|11
-1 medium sweet potato with butter|160|2|30|4
-1 cup|80|3|7|5
-4 mushrooms|160|5|6|13
-2 bundles|150|7|7|10
-4 halves|180|5|4|16
-3 knots|240|4|28|12
-about 12 chips (1 tortilla)|170|4|26|6
-1 hand pie|200|2|26|10
-1 cup|300|8|50|7
-1 cup|290|6|52|6
-1 cup|340|9|48|12
-1 thigh plus 1 cup rice|520|30|50|21
-¾ cup (beans only)|170|8|27|3
-1 mound (about 1 cup)|450|8|58|22
-1 mound plus 4 oz shrimp|560|28|62|22
-1 mound plus 4 oz chicken|600|36|62|23
-1 mound plus 5 oz steak|720|40|58|36
-5 pieces (½ plantain)|190|1|36|6
-5 slices (½ plantain)|180|1|38|4
-1 thigh plus 1 cup stew (no rice)|380|27|20|21
-about 5 oz steak with onions|330|34|6|18
-1 chop (about 6 oz)|310|38|1|16
-2 skewers (about 5 oz chicken)|360|32|12|20
-1 cup (no rice)|360|24|14|23
-2 eggs with ham|240|18|3|17
-about 5 oz|380|33|1|27
-1 pastel|300|10|34|14
-2 empanadillas|460|18|40|25
-2 cups|430|28|46|14
-1 cup (no rice)|330|34|10|17
-1 cup (no rice)|380|24|18|23
-1 cup|290|8|50|6
-¾ cup (beans only)|190|9|28|5
-about 5 oz|370|33|2|25
-1 sandwich|560|36|46|25
-1 sandwich|580|34|52|25
-1 steak (about 5 oz) with onions|300|34|4|16
-1 cup|360|36|6|21
-2 thighs (about 6 oz meat, skin on)|460|36|4|32
-1 thigh plus 1 cup stew (no rice)|400|27|24|21
-about 5 oz|420|32|3|31
-1 cup|350|2|58|12
-2 potato balls|420|17|46|18
-3 croquetas|240|11|20|13
-1 pastelito|230|3|32|10
-2 eggs with sauce|230|14|10|15
-1 piece (about 6 inches)|260|6|34|11
-1 cup rice plus 1 fried egg|340|11|50|10
-1 cup|420|19|36|22
-2 cups|300|24|28|10
-1 cup (about 5 oz shrimp, no rice)|240|28|12|9
-1 burger|560|30|34|33
-about 1½ cups (no rice)|440|36|28|20
-about 1 cup (½ plantain)|170|1|34|5
-¾ cup|250|7|44|5`.split('\n').map(l=>{const [sv,cal,p,c,f]=l.split('|');return{sv,cal:+cal,p:+p,c:+c,f:+f}});
+// ---- Nutrition: one line per recipe, in recipe order. Serving|calories|protein g|carbs g|fat g|sodium mg. Estimates for the needed ingredients only.
+const NUT=`1 quesadilla (1 large tortilla, 3 oz beef)|520|30|36|28|980
+1 bowl (1 cup rice, 4 oz beef)|560|28|52|25|620
+about 1½ cups (1½ oz chips, ⅓ cup cheese)|430|15|34|26|720
+1 burger (4 oz patty, cheese, bun)|480|28|28|28|780
+1 wrap|560|29|42|30|1050
+4 meatballs (about 4 oz)|300|23|8|19|480
+about 1½ cups|380|27|14|24|900
+1 stuffed pepper|360|22|28|17|560
+3 taquitos|390|21|33|19|620
+1 breast (about 6 oz cooked)|280|52|0|7|420
+4 tenders (about 5 oz)|330|38|18|11|560
+1 wrap|430|34|36|15|1250
+2 fajitas (2 small tortillas, 4 oz chicken)|420|34|42|12|780
+about 1 cup (5 oz chicken)|320|38|22|8|820
+1 cutlet (about 6 oz) with sauce and cheese|450|48|22|18|900
+1 quesadilla|530|35|48|21|1150
+2 thighs (about 6 oz meat, skin on)|440|36|0|32|460
+6 wing pieces|430|36|0|31|480
+1 bowl (1 cup rice, 5 oz chicken)|520|40|66|8|1100
+1 wrap|460|34|35|20|920
+about 2 cups (5 oz chicken plus vegetables)|330|40|14|12|480
+1 stuffed breast|390|50|4|19|560
+1 large salad (about 3 cups, 4 oz chicken)|380|36|20|17|620
+about 1½ cups|560|38|52|21|640
+about 1½ cups|400|13|58|12|880
+about 1½ cups (1 sausage link)|380|16|12|30|820
+about 1½ cups|440|16|30|28|840
+about 1½ cups|360|15|14|27|900
+1 hot dog in a bun|310|11|24|18|800
+2 pieces|320|9|22|22|760
+3 slices|130|9|0|10|400
+1 sandwich|420|15|30|27|820
+1 sandwich|430|24|28|24|900
+1 chop (about 6 oz)|340|38|12|15|640
+2 pockets|420|17|26|27|980
+3 sliders|450|24|42|20|1150
+1 tortilla pizza|360|16|34|17|780
+1 piece (about 6 inches)|380|17|44|14|820
+2 calzones|400|13|30|25|860
+1 fillet (about 6 oz)|350|34|0|22|380
+1 bowl (1 cup rice, 5 oz salmon)|600|35|60|22|880
+2 tacos|380|24|40|13|720
+about 6 oz (10–12 large shrimp)|240|30|2|12|620
+about 1 cup (4 oz)|250|22|20|8|560
+1 fillet (about 6 oz)|200|36|1|6|420
+1 sandwich|430|30|42|14|720
+1 fillet plus 1 cup fries|500|34|52|16|640
+1 burrito|450|22|36|24|880
+3 egg bites (2 eggs)|220|15|2|17|380
+6 sticks (2 slices of bread)|290|11|36|11|380
+1 toast with 1 egg|310|12|24|19|380
+about 1 cup (5 oz)|220|17|10|12|620
+1 burger (4 oz patty, bun)|380|27|26|18|560
+3 lettuce wraps (4 oz turkey)|300|28|8|17|520
+1 large salad (about 3 cups, 4 oz beef)|460|27|22|29|680
+about 6 oz|380|40|1|23|440
+1 sandwich|580|38|40|29|1050
+1 quesadilla|470|21|52|19|980
+1 burrito|440|19|52|17|1050
+about 1½ cups|560|22|56|27|1000
+1 sandwich|440|29|28|23|860
+1 sandwich|400|15|30|25|780
+about 1½ cups|450|14|38|27|820
+about 1½ cups|480|14|42|28|780
+1 loaded potato|420|14|48|19|480
+1 cup|180|4|32|5|300
+1 cup (about 4 oz)|190|4|34|5|300
+1 cup|170|2|32|5|300
+1 cup|90|4|8|5|220
+1 cup|110|4|11|6|240
+1 cup|100|5|6|6|300
+1 cup|80|2|9|4|220
+1 cup|90|3|8|5|560
+1 cup|90|4|5|7|260
+1 ear with butter|140|4|22|4|180
+1 cup|120|1|20|4|220
+1 cup|100|4|15|3|240
+2 slices|300|10|30|16|520
+3 sticks|300|20|16|17|620
+1 cup|130|0|30|2|5
+2 donuts|320|4|40|16|620
+2 eggs plus 1 slice of toast|290|15|16|18|420
+2 tacos|350|17|28|18|620
+1 omelet (3 eggs)|400|30|3|29|820
+1 sandwich|380|15|28|23|900
+about 1½ cups with 1 egg|330|12|36|15|420
+2 thighs (about 6 oz meat, skin on)|500|36|16|32|760
+6 wing pieces|440|36|1|32|520
+8 nuggets (about 5 oz)|320|36|18|11|560
+3 taquitos|380|25|32|16|640
+1 quesadilla|620|40|36|34|1350
+1 mini loaf (about 5 oz)|330|26|12|19|560
+1 chimichanga|560|30|46|28|1100
+1 sandwich|580|33|30|36|980
+2 fajitas (2 small tortillas, 4 oz steak)|460|32|42|18|760
+1 chop (about 6 oz)|380|40|16|16|560
+about 2 cups (1 sausage link plus vegetables)|400|16|16|30|820
+1 fillet (about 6 oz)|400|35|12|22|880
+2 tacos|340|28|34|10|560
+2 patties|260|28|12|11|520
+1 quesadilla|520|22|38|31|1150
+2 boats (1 zucchini)|360|19|14|26|860
+1 quesadilla|460|24|36|24|880
+2 egg cups|240|17|1|18|420
+2 eggs|140|12|1|10|125
+2 slices|260|5|38|10|300
+1 cup (about 6 wedges)|190|4|34|5|300
+1 cup (about 12 tots)|220|2|28|11|420
+1 medium sweet potato with butter|160|2|30|4|90
+1 cup|80|3|7|5|220
+4 mushrooms|160|5|6|13|280
+2 bundles|150|7|7|10|320
+4 halves|180|5|4|16|240
+3 knots|240|4|28|12|640
+about 12 chips (1 tortilla)|170|4|26|6|380
+1 hand pie|200|2|26|10|260
+1 cup|300|8|50|7|680
+1 cup|290|6|52|6|620
+1 cup|340|9|48|12|860
+1 thigh plus 1 cup rice|520|30|50|21|820
+¾ cup (beans only)|170|8|27|3|520
+1 mound (about 1 cup)|450|8|58|22|620
+1 mound plus 4 oz shrimp|560|28|62|22|980
+1 mound plus 4 oz chicken|600|36|62|23|900
+1 mound plus 5 oz steak|720|40|58|36|860
+5 pieces (½ plantain)|190|1|36|6|300
+5 slices (½ plantain)|180|1|38|4|10
+1 thigh plus 1 cup stew (no rice)|380|27|20|21|780
+about 5 oz steak with onions|330|34|6|18|620
+1 chop (about 6 oz)|310|38|1|16|560
+2 skewers (about 5 oz chicken)|360|32|12|20|680
+1 cup (no rice)|360|24|14|23|760
+2 eggs with ham|240|18|3|17|620
+about 5 oz|380|33|1|27|620
+1 pastel|300|10|34|14|560
+2 empanadillas|460|18|40|25|760
+2 cups|430|28|46|14|820
+1 cup (no rice)|330|34|10|17|720
+1 cup (no rice)|380|24|18|23|740
+1 cup|290|8|50|6|520
+¾ cup (beans only)|190|9|28|5|480
+about 5 oz|370|33|2|25|600
+1 sandwich|560|36|46|25|1500
+1 sandwich|580|34|52|25|820
+1 steak (about 5 oz) with onions|300|34|4|16|480
+1 cup|360|36|6|21|560
+2 thighs (about 6 oz meat, skin on)|460|36|4|32|620
+1 thigh plus 1 cup stew (no rice)|400|27|24|21|780
+about 5 oz|420|32|3|31|640
+1 cup|350|2|58|12|320
+2 potato balls|420|17|46|18|520
+3 croquetas|240|11|20|13|560
+1 pastelito|230|3|32|10|240
+2 eggs with sauce|230|14|10|15|520
+1 piece (about 6 inches)|260|6|34|11|420
+1 cup rice plus 1 fried egg|340|11|50|10|380
+1 cup|420|19|36|22|860
+2 cups|300|24|28|10|780
+1 cup (about 5 oz shrimp, no rice)|240|28|12|9|780
+1 burger|560|30|34|33|820
+about 1½ cups (no rice)|440|36|28|20|760
+about 1 cup (½ plantain)|170|1|34|5|240
+¾ cup|250|7|44|5|110`.split('\n').map(l=>{const [sv,cal,p,c,f,na]=l.split('|');return{sv,cal:+cal,p:+p,c:+c,f:+f,na:+na}});
 let nutOpen=null;
+// ---- Eating preferences: filters on the estimates above. Kept on this phone. Planned meals and direct links are never hidden.
+const NOMEAT=new Set(['tuna','vienna','porkrinds']);
+const DIETS=[['hp','High protein','Dinners with 30 g of protein or more per serving, and breakfasts with 15 g or more. Sides and snacks stay.',(r,n)=>r.ty==='m'?n.p>=30:r.ty==='b'?n.p>=15:true],
+ ['lf','Lower fat','15 g of fat or less per serving. Cooked dishes are almost never fully fat free, so this picks the leanest ones.',(r,n)=>n.f<=15],
+ ['ls','Lower sodium','600 mg of sodium or less per serving. Nothing here is sodium free, so this picks the dishes with the least. Go easy on added salt, adobo and sazón.',(r,n)=>n.na<=600],
+ ['lc','Low carb','20 g of carbs or less per serving.',(r,n)=>n.c<=20],
+ ['lt','Lighter','400 calories or less per serving.',(r,n)=>n.cal<=400],
+ ['vg','Vegetarian','No meat or fish among the required ingredients. Skip any optional bacon or ham a recipe suggests.',r=>!r.need.some(k=>CAT[k]==='m'||NOMEAT.has(k))]];
+const dietOK=(r,ds=S.diet)=>ds.every(k=>{const d=DIETS.find(x=>x[0]===k);return!d||d[3](r,NUT[r.id])});
+function diet(){const base=R.filter(r=>!r.pk||S.packs.some(k=>inPk(r,k))),now=base.filter(r=>dietOK(r)).length;
+ return`<button class="backl" data-act="back">${ICON.chev}Back</button><h1>Eating preferences</h1><p class="sub">Pick what fits your family. Tonight, the week planner and Recipes then only suggest dishes that match. Choose more than one to narrow it further.</p>${S.diet.length?`<p class="pill" style="display:inline-block;margin-bottom:12px">${now} of ${base.length} recipes match your choices</p>`:''}<div class="looks">${DIETS.map(([k,n,d,f])=>{const on=S.diet.includes(k),c=base.filter(r=>f(r,NUT[r.id])).length;return`<div class="card pk${on?' on':''}"><h3>${n}</h3><p class="why">${d}</p><p class="fine" style="font-size:14px;margin:0">${c} of ${base.length} recipes fit.</p><div class="acts"><button class="btn${on?' ghost':''}" data-act="diet" data-v="${k}" aria-pressed="${on}">${on?'Turn off':'Turn on'}</button></div></div>`}).join('')}</div><p class="fine" style="margin-top:16px">These use the app’s own nutrition estimates, so treat them as a guide. They are not medical advice. If a doctor has given you limits, check the numbers on your own ingredients. This choice is saved on this phone.</p>`}
 function nutBlock(r){const n=NUT[r.id];if(!n)return'';const on=nutOpen===r.id;
- return`<button class="btn ghost nutb" data-act="nut" data-r="${r.id}" aria-expanded="${on}">${on?'Hide nutrition':'Nutrition per serving'}</button>${on?`<div class="nutp"><p class="nsv"><b>Serving:</b> ${esc(n.sv)}</p><div class="nut"><div><b>${n.cal}</b><small>Calories</small></div><div><b>${n.p} g</b><small>Protein</small></div><div><b>${n.c} g</b><small>Carbs</small></div><div><b>${n.f} g</b><small>Fat</small></div></div><p class="fine">Approximate values, estimated from typical ingredients and the amounts in the steps. Optional add-ons${bare(r)?', the suggested side':''} and anything served alongside are not included. Not for medical use.</p></div>`:''}`}
+ return`<button class="btn ghost nutb" data-act="nut" data-r="${r.id}" aria-expanded="${on}">${on?'Hide nutrition':'Nutrition per serving'}</button>${on?`<div class="nutp"><p class="nsv"><b>Serving:</b> ${esc(n.sv)}</p><div class="nut"><div><b>${n.cal}</b><small>Calories</small></div><div><b>${n.p} g</b><small>Protein</small></div><div><b>${n.c} g</b><small>Carbs</small></div><div><b>${n.f} g</b><small>Fat</small></div></div><p class="nsv" style="margin:10px 0 0"><b>Sodium:</b> about ${n.na} mg, before any salt added at the table</p><p class="fine">Approximate values, estimated from typical ingredients and the amounts in the steps. Optional add-ons${bare(r)?', the suggested side':''} and anything served alongside are not included. Not for medical use.</p></div>`:''}`}
 function sideBlock(r){if(!bare(r))return'';const sl=weekSlots().find(s=>{const p=planned(s.key);return p&&p.r===r.id&&!p.done});let sid,lab;
  if(sl){sid=planned(sl.key).s;lab='Side for '+dayName(sl.d)+' '+MNAME[sl.m].toLowerCase()}else{if(sideTmp.r!==r.id||!R[sideTmp.s])sideTmp={r:r.id,s:pickSide(r),skip:[]};sid=sideTmp.s;lab='Add a side'}
  const x=R[sid];if(!x)return'';
@@ -796,7 +807,7 @@ const RF=[['all','All'],['ready','Ready now'],['af','Air fryer'],['quick','15 mi
 function recipeResults(){const q=S.rq.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const xs=rank(RA()).filter(x=>{const r=x.r,f=S.rf;if(f==='ready'&&x.m.miss.length)return false;if(f==='af'&&!r.af)return false;if(f==='quick'&&r.t>15)return false;if('mbsd'.includes(f)&&f.length===1&&r.ty!==f)return false;if(f.startsWith('pk:')&&!inPk(r,f.slice(3)))return false;const hay=(r.n+' '+r.need.concat(r.opt).map(k=>NAME[k]).join(' ')).toLowerCase();return q.every(w=>hay.includes(w))});
  return xs.length?`<p class="fine" style="font-size:14px;margin:0 0 10px">${xs.length} recipe${xs.length>1?'s':''} · ones you can make now come first</p><div class="ggrid" style="margin-top:0">${xs.map(gcard).join('')}</div>`:'<p class="empty">No recipes match. Try a different word or filter.</p>'}
-function recipes(){const ra=RA(),afc=ra.filter(r=>r.af).length,rf=[RF[0],...S.packs.map(k=>['pk:'+k,PACKS[k].f+' '+PACKS[k].n]),...RF.slice(1)];if(!rf.some(x=>x[0]===S.rf))S.rf='all';return`<h1>Recipes</h1><p class="sub">${ra.length} easy recipes, ${afc} for the air fryer. Swaps are automatic: thighs for breasts, turkey for beef, buns for bread.</p><label class="sr" for="rq">Search recipes</label><input id="rq" class="sbar" type="search" autocomplete="off" placeholder="Search: chicken, tacos, potatoes…" value="${esc(S.rq)}"><div class="fchips" style="margin-top:12px">${rf.map(([v,l])=>`<button class="chip${S.rf===v?' on':''}" data-act="rf" data-v="${v}">${l}</button>`).join('')}<a class="chip" href="#packs" style="text-decoration:none;display:inline-flex;align-items:center">+ More cultures</a></div><div id="rres">${recipeResults()}</div>`}
+function recipes(){const ra=RA(),afc=ra.filter(r=>r.af).length,rf=[RF[0],...S.packs.map(k=>['pk:'+k,PACKS[k].f+' '+PACKS[k].n]),...RF.slice(1)];if(!rf.some(x=>x[0]===S.rf))S.rf='all';return`<h1>Recipes</h1><p class="sub">${ra.length} easy recipes, ${afc} for the air fryer. Swaps are automatic: thighs for breasts, turkey for beef, buns for bread.</p>${S.diet.length?`<p class="fine" style="font-size:14px;margin:-4px 0 12px">Showing only: ${S.diet.map(k=>(DIETS.find(d=>d[0]===k)||[])[1]).filter(Boolean).join(', ').toLowerCase()}. <a href="#diet" style="color:inherit;font-weight:600">Change</a></p>`:''}<label class="sr" for="rq">Search recipes</label><input id="rq" class="sbar" type="search" autocomplete="off" placeholder="Search: chicken, tacos, potatoes…" value="${esc(S.rq)}"><div class="fchips" style="margin-top:12px">${rf.map(([v,l])=>`<button class="chip${S.rf===v?' on':''}" data-act="rf" data-v="${v}">${l}</button>`).join('')}<a class="chip" href="#packs" style="text-decoration:none;display:inline-flex;align-items:center">+ More cultures</a></div><div id="rres">${recipeResults()}</div>`}
 // ---- Shopping list
 const CATS=[['m','Meat & fish'],['d','Dairy & eggs'],['p','Produce'],['c','Bread & dough'],['f','Frozen'],['s','Pantry & sauces']];
 // Every ingredient the recipes use, grouped, marked if it is already in the fridge or on the list.
@@ -928,13 +939,13 @@ function family(){
   <div class="card"><span class="lab" style="margin:0">In this family</span><div class="people">${(Y.members||[]).map(n=>`<span class="ing">${esc(n)}</span>`).join('')||'<span class="ing">Just you so far</span>'}</div>${Y.me&&Y.me.email?`<p class="why">Signed in as ${esc(Y.me.email)}</p>`:''}<div class="acts">${leaveAsk?`<span style="align-self:center">Leave ${esc(Y.house.name)}? A copy stays on this phone.</span><button class="btn" data-act="fleave"${dis}>Yes, leave</button><button class="btn ghost" data-act="fleaveno">Cancel</button>`:`<button class="btn ghost" data-act="fsignout"${dis}>Sign out</button><button class="btn ghost" data-act="fleaveask">Leave family</button>`}</div></div></div></div></section>`}
  if(auth==='in')return hero('Set up your family','You’re signed in'+(Y.me&&Y.me.email?' as '+esc(Y.me.email):'')+'. Start a family, or join one with a code.')+`<section class="band"><div class="wrap"><div class="fam2"><div class="card"><h3>Start a family</h3><p class="why">The fridge, shopping list and week on this phone become the family’s shared copy.</p><form class="add" data-form="fcreate"><label class="sr" for="in-fn">Family name</label><input id="in-fn" maxlength="60" autocomplete="off" placeholder="Family name, e.g. The Smiths"><button class="btn"${dis}>Create family</button></form></div><div class="card"><h3>Join a family</h3><p class="why">Enter the 6-character code from a family member. Anything already on this phone gets added to the family’s copy.</p><form class="add" data-form="fjoin"><label class="sr" for="in-fc">Family code</label><input id="in-fc" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="Code, e.g. K7M2QX"><button class="btn"${dis}>Join family</button></form></div></div><div class="acts" style="margin-top:22px"><button class="btn ghost" data-act="fsignout"${dis}>Sign out</button></div></div></section>`;
  return hero('Share with the family','One fridge, one shopping list and one week of meals on everyone’s phone. Sign in with Google to turn on sharing. No password to remember.')+`<section class="band"><div class="wrap narrow">${auth==='loading'||famBusy?'<p class="empty">Checking your sign-in…</p>':`${auth==='err'?`<div class="note"><span>${syncErr==='offline'?'No connection right now. Try again in a moment.':'Sign-in couldn’t be checked. Try again.'}</span></div>`:''}<div class="acts"><button class="btn" data-act="fsignin">Sign in with Google</button></div><p class="fine" style="margin-top:14px;font-size:15px">Sharing is optional. Fridge First keeps working on this phone without signing in, and everything you’ve saved here stays put either way.</p>`}</div></section>`}
-const VIEWS={tonight,week,fridge,recipes,list,family,look,packs};
+const VIEWS={tonight,week,fridge,recipes,list,family,look,packs,diet};
 let goDay=null;
 function render(){if(fixSides())save();const h=location.hash.slice(1),rm=/^r\/(\d+)$/.exec(h);let v=h,html;
  if(rm&&R[+rm[1]]){v='recipes';html=recipe(R[+rm[1]])}else{if(!VIEWS[v])v='tonight';html=VIEWS[v]()}
  const open=S.list.filter(l=>!l.done).length;
  document.getElementById('nav').innerHTML=TABS.map(([k,l,d])=>`<a href="#${k}"${v===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${l}${k==='list'&&open?`<b>${open}</b>`:''}</a>`).join('');
- document.getElementById('main').innerHTML=html+`<footer class="foot"><a href="#packs">${ICON.globe}Add dishes by culture</a><a href="#look">${ICON.brush}Change the look</a><span>© BIOWARE INC. All Rights Reserved.</span></footer>`;famLink();
+ document.getElementById('main').innerHTML=html+`<footer class="foot"><a href="#packs">${ICON.globe}Add dishes by culture</a><a href="#diet">${ICON.leaf}Eating preferences${S.diet.length?' ('+S.diet.length+')':''}</a><a href="#look">${ICON.brush}Change the look</a><span>© BIOWARE INC. All Rights Reserved.</span></footer>`;famLink();
  if(goDay&&v==='week'){const el=document.getElementById('d-'+goDay);goDay=null;if(el)requestAnimationFrame(()=>el.scrollIntoView({block:'start',behavior:'smooth'}))}}
 function toast(msg,undo){const t=document.getElementById('toast');t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button type="button" id="undo">Undo</button>':''}`;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),undo?6000:2800);if(undo)document.getElementById('undo').onclick=()=>{undo();t.classList.remove('show')}}
 function addList(n){if(S.list.some(l=>l.name.toLowerCase()===n.toLowerCase()))return 0;S.list.push({id:uid(),name:n,done:false});return 1}
@@ -955,9 +966,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='wshare'){const txt=weekText();if(navigator.share)navigator.share({title:'Meals this week',text:txt}).catch(()=>{});else copyText(txt,'Week copied — paste it in the family chat');return}
  const key=b.dataset.key;
  if(a==='use')S.use=id||null;
- else if(a==='wfill'){const n=fillWeek();toast(n?'Planned '+n+' meal'+(n>1?'s':''):'No recipes fit — turn off Air fryer only')}
- else if(a==='wshuffle'){const snap=JSON.stringify(S.plan);for(const s of weekSlots()){const p=S.plan[s.key];if(p&&!p.done)delete S.plan[s.key]}fillWeek();toast('New week planned',()=>{S.plan=JSON.parse(snap);save();render()})}
- else if(a==='wpick'||a==='wswap'){const old=planned(key),ml=key.slice(-1);let skip=old?[...(old.skip||[]),old.r]:[];if(skip.length>=poolFor(ml).length)skip=old?[old.r]:[];if(old)old.skip=skip;const r=pickFor(key,ml);if(!r)toast('No recipes fit — turn off Air fryer only');else S.plan[key]={r:r.id,done:false,skip}}
+ else if(a==='wfill'){const n=fillWeek();toast(n?'Planned '+n+' meal'+(n>1?'s':''):'No recipes fit — turn off Air fryer only or loosen your eating preferences')}
+ else if(a==='wshuffle'){const snap=JSON.stringify(S.plan);for(const s of weekSlots()){const p=S.plan[s.key];if(p&&!p.done)delete S.plan[s.key]}const fw=fillWeek();toast(fw?'New week planned':'No recipes fit — turn off Air fryer only or loosen your eating preferences',()=>{S.plan=JSON.parse(snap);save();render()})}
+ else if(a==='wpick'||a==='wswap'){const old=planned(key),ml=key.slice(-1);let skip=old?[...(old.skip||[]),old.r]:[];if(skip.length>=poolFor(ml).length)skip=old?[old.r]:[];if(old)old.skip=skip;const r=pickFor(key,ml);if(!r)toast('No recipes fit — turn off Air fryer only or loosen your eating preferences');else S.plan[key]={r:r.id,done:false,skip}}
  else if(a==='wrm'){const snap=S.plan[key];delete S.plan[key];toast('Removed from the week',()=>{S.plan[key]=snap;save();render()})}
  else if(a==='wside'||a==='sideswap'){const p=key&&planned(key),n=sidePool().length;if(p){let ss=[...(p.ss||[]),p.s];if(ss.length>=n)ss=[p.s];p.ss=ss;p.s=pickSide(R[p.r],ss)}else if(a==='sideswap'){let ss=[...sideTmp.skip,sideTmp.s];if(ss.length>=n)ss=[sideTmp.s];sideTmp={r:+b.dataset.r,s:pickSide(R[+b.dataset.r],ss),skip:ss}}}
  else if(a==='wlist'){const c=weekNeeds().reduce((s,k)=>s+addList(NAME[k]),0);toast(c?'Added '+c+' to your shopping list':'Already on your list')}
@@ -969,6 +980,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='packsee'){S.rf='pk:'+b.dataset.v;S.rq='';save();location.hash='#recipes';return}
  else if(a==='look'){S.look=b.dataset.v;applyLook();toast(LOOKS.find(l=>l[0]===S.look)[1]+' is on')}
  else if(a==='rf')S.rf=b.dataset.v;
+ else if(a==='diet'){const v=b.dataset.v,d=DIETS.find(x=>x[0]===v);if(d){if(S.diet.includes(v)){S.diet=S.diet.filter(x=>x!==v);toast(d[1]+' is off')}else{S.diet=[...S.diet,v];toast(d[1]+' is on')}}}
  else if(a==='nice'){const k=b.dataset.k;if(NAME[k])toast(addList(NAME[k])?NAME[k]+' added to your shopping list':'Already on your list')}
  else if(a==='tomiss'){const m=match(R[+b.dataset.r]);const c=m.miss.reduce((s,k)=>s+addList(NAME[k]),0);toast(c?'Added '+c+' to your shopping list':'Already on your list')}
  else if(a==='cooked'){const r=R[+b.dataset.r],m=match(r),gone=m.hv.map(h=>h[1]).filter(i=>aged(i.k)),snap=JSON.stringify(S.items);S.items=S.items.filter(i=>!gone.includes(i));toast(gone.length?'Enjoy! Cleared '+gone.map(i=>i.name.toLowerCase()).join(', ')+' from your fridge.':'Enjoy your '+r.n+'!',gone.length?()=>{S.items=JSON.parse(snap);save();render()}:null)}
