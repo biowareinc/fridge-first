@@ -10,7 +10,7 @@ What can I cook tonight with what's already in my fridge?
 - **Three layouts** (Classic Red, Garden Fresh, Night Kitchen) with a picker under “Change the look”; bottom tab bar; recipe pages
 - Every recipe has a photo in `img/`, mapped in `PHOTO` in `index.html` (`PHOTO[recipe id]='img/name.jpg'`). A recipe without one falls back to an illustrated plate
 - 116 easy recipes, 107 for the air fryer
-- **Dishes by culture**: one-tap packs of family basics (footer link). First pack: Puerto Rican, 17 dishes (arroz con gandules, mofongo, habichuelas guisadas…). Pack recipes carry a pack key as their last field; `PACKS` in `index.html` defines each pack and its ingredients
+- **Dishes by culture**: one-tap packs of family basics (footer link). First pack: Puerto Rican, 21 dishes (arroz con gandules, mofongo, habichuelas guisadas…). Pack recipes carry a pack key as their last field; `PACKS` in `index.html` defines each pack and its ingredients
 - Shopping list for missing ingredients, with "move checked to fridge"
 
 Static site: `index.html`, plus `vendor/neon.js` (the bundled `@neon/neon-js` 0.10.4 SDK, Apache-2.0, loaded only when Family is used). Deployed on Vercel at https://fridge-first-one.vercel.app.
