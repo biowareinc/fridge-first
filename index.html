@@ -89,6 +89,8 @@ select{font:inherit;font-size:15px;padding:8px;border-radius:10px;border:1.5px s
 .x:hover{background:var(--soft);color:var(--ink)}
 .mag{display:inline-flex;align-items:center;padding-left:14px;border-radius:999px;background:var(--soft);font-size:15px;font-weight:500}
 .mag .x{width:38px;height:38px;font-size:18px}
+.x{color:var(--ink)}
+.inf{margin-top:18px}.inf .lab{color:#fff;opacity:.9}.inf .mag{background:#fff;color:#1b1c1c}.inf .mag .x{color:#1b1c1c;width:42px;height:42px;font-size:20px}.inf .mag .x:hover{background:#eee}
 .list label{flex:1;display:flex;gap:12px;align-items:center;min-height:48px;font-size:17px;cursor:pointer}
 .done span{text-decoration:line-through;color:var(--mut)}
 .note{background:var(--soft);border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px;font-size:15px}
@@ -338,7 +340,7 @@ const addForm=(id,ph)=>`<form class="add" data-form="add"><label class="sr" for=
 const QUICK=['chicken','beef','eggs','cheese','tortillas','rice','potato','broccoli','bacon','onion','salmon','bread','pasta','sausage'];
 function tonight(){
  const q=QUICK.filter(k=>!S.items.some(i=>i.k===k)).slice(0,10).map(k=>`<button type="button" data-act="quick" data-k="${k}">+ ${esc(NAME[k])}</button>`).join('');
- let out=`<section class="hero band"><div class="wrap"><h1>What can I cook tonight?</h1><p class="lede">Type what you’ve got. Dinner ideas are ranked so the food that’s been sitting longest gets used first.</p>${addForm('t')}<div class="quick">${q}</div></div></section>`;
+ let out=`<section class="hero band"><div class="wrap"><h1>What can I cook tonight?</h1><p class="lede">Type what you’ve got. Dinner ideas are ranked so the food that’s been sitting longest gets used first.</p>${addForm('t')}<div class="quick">${q}</div>${S.items.length?`<div class="inf"><span class="lab">In your fridge · tap × to remove</span><div class="chips">${S.items.slice().sort((a,b)=>a.at-b.at).map(i=>`<span class="mag">${esc(i.name)}<button class="x" data-act="rm" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">×</button></span>`).join('')}</div></div>`:''}</div></section>`;
  if(!S.items.length)return out+`<section class="band"><div class="wrap"><p class="empty">Your fridge is empty. Add a few things above — even three or four is enough to get ideas.</p></div></section>`;
  const ai=agedItems();if(S.use&&!S.items.some(i=>i.id===S.use))S.use=null;
  const useChips=[`<button class="chip${!S.use?' on':''}" data-act="use" data-id="">Anything</button>`,...ai.map(i=>`<button class="chip${S.use===i.id?' on':''}" data-act="use" data-id="${esc(i.id)}">${esc(i.name)}<small>${ageTxt(age(i))}</small></button>`)].join('');
