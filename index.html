@@ -113,9 +113,16 @@ select{font:inherit;font-size:15px;padding:8px;border-radius:10px;border:1.5px s
 .sbody{display:grid;gap:6px}.sact{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .sact .btn{padding:8px 12px;font-size:15px}.sact .tog{font-size:15px;margin-right:6px}
 .wfoot{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.famlink{display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--line);white-space:nowrap}
+.famlink[aria-current=page]{background:var(--ink);color:var(--bg);box-shadow:none}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}.dot.ok{background:#2e9e5b}.dot.warn{background:var(--but)}
+.code{font-size:clamp(30px,9vw,40px);font-weight:800;letter-spacing:.16em;line-height:1.1;margin:2px 0 10px;font-variant-numeric:tabular-nums}
+.fam2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card p{margin:0}.card .add{flex-direction:column}.card .add input{border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.people{display:flex;flex-wrap:wrap;gap:6px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.slot{grid-template-columns:minmax(0,1fr)}.meal{padding-top:0}.sact{justify-content:space-between}nav a{padding-inline:11px}nav{margin-left:0;width:100%}.top{gap:4px}.add{flex-direction:column}.card h3{font-size:20px}}
+@media(max-width:600px){.famlink{order:1;margin-left:auto}nav{order:2}.slot{grid-template-columns:minmax(0,1fr)}.meal{padding-top:0}.sact{justify-content:space-between}nav a{padding-inline:11px}nav{margin-left:0;width:100%}.top{gap:4px}.add{flex-direction:column}.card h3{font-size:20px}}
 </style>
 </head>
 <body>
@@ -125,6 +132,7 @@ select{font:inherit;font-size:15px;padding:8px;border-radius:10px;border:1.5px s
     Fridge First
   </a>
   <nav id="nav" aria-label="Sections"></nav>
+  <a id="fam" class="famlink" href="#family"></a>
 </header>
 <main id="main"></main>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -307,7 +315,7 @@ let S=null,confirmClear=false,tt=0;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!Array.isArray(S.items))S=sample();
 S={...blank(),...S};if(!S.plan||typeof S.plan!=='object')S.plan={};if(!Array.isArray(S.pm)||!S.pm.length)S.pm=['d'];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}touch()};
 const age=i=>Math.max(0,Math.floor((Date.now()-i.at)/DAY));
 const ageTxt=d=>d===0?'today':d===1?'1 day':d+' days';
 function findKey(txt){const t=' '+txt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ')+' ';for(const [a,k] of ALIAS){if(t.includes(' '+a+' ')||t.includes(' '+a+'s ')||t.includes(' '+a+'es '))return k}return null}
@@ -398,19 +406,94 @@ function week(){
   out+=`</section>`}
  if(filled)out+=`<div class="wfoot">${toBuy.length?`<button class="btn red" data-act="wlist">Add ${toBuy.length} missing to shopping list</button>`:need.length?'<span class="pill">Everything missing is on your list</span>':'<span class="pill">You have everything for this week</span>'}<button class="btn ghost" data-act="wshare">Send to the family</button></div>`;
  return out+`</div></section>`}
-const VIEWS={tonight,week,fridge,recipes,list};
+// ---- Family sync (Neon). One shared document per family: fridge, shopping list and week plan.
+// Everything still lives on the phone first; signing in only adds sharing. Sync state is kept under its own key.
+const NEON_URL='https://ep-holy-morning-blrdlpwk.c-17.us-east-1.aws.neon.tech/neondb',SKEY='fridgefirst.sync',SHARED=['items','list','plan','pm','waf'];
+let Y=null;try{Y=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
+if(!Y||typeof Y!=='object')Y={on:false};
+let neonP=null,auth='idle',busy=false,pushT=0,syncErr='',leaveAsk=false,famBusy=false;
+const ysave=()=>{try{localStorage.setItem(SKEY,JSON.stringify(Y))}catch(e){}};
+const getNeon=()=>neonP||(neonP=(window.__ffNeon?Promise.resolve(window.__ffNeon):import('./vendor/neon.js').then(m=>m.createClient(NEON_URL))).catch(e=>{neonP=null;throw e}));
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const sharedDoc=()=>{const d={};for(const k of SHARED)d[k]=S[k];return JSON.parse(JSON.stringify(d))};
+const byId=a=>new Map((a||[]).map(x=>[x.id,x]));
+// Three-way merge so two phones editing at once both keep their changes (adds, removals and edits are tracked per item).
+function mergeList(base,mine,theirs){const B=byId(base),M=byId(mine),out=[];for(const t of theirs||[]){if(B.has(t.id)&&!M.has(t.id))continue;const m=M.get(t.id);out.push(m&&B.has(t.id)&&!same(m,B.get(t.id))?m:t)}for(const m of mine||[])if(!B.has(m.id)&&!out.some(x=>x.id===m.id))out.push(m);return out}
+function mergeObj(base,mine,theirs){const out={...theirs};for(const k in base)if(!(k in mine))delete out[k];for(const k in mine)if(!(k in base)||!same(mine[k],base[k]))out[k]=mine[k];return out}
+function merge3(base,mine,theirs){return{items:mergeList(base.items,mine.items,theirs.items),list:mergeList(base.list,mine.list,theirs.list),plan:mergeObj(base.plan||{},mine.plan||{},theirs.plan||{}),pm:same(mine.pm,base.pm)&&Array.isArray(theirs.pm)&&theirs.pm.length?theirs.pm:mine.pm,waf:mine.waf===base.waf&&'waf' in theirs?!!theirs.waf:mine.waf}}
+function applyDoc(d){d=JSON.parse(JSON.stringify(d||{}));// copy, so later edits on this phone never touch the synced baseline
+ const seenI=new Set(),seenL=new Set();
+ S.items=(Array.isArray(d.items)?d.items:[]).filter(i=>i&&i.id&&i.name).sort((a,b)=>a.at-b.at).filter(i=>{const k=i.k||'n:'+i.name.toLowerCase();if(seenI.has(k))return false;seenI.add(k);return true});
+ S.list=(Array.isArray(d.list)?d.list:[]).filter(l=>l&&l.id&&l.name).filter(l=>{const k=l.name.toLowerCase();if(seenL.has(k))return false;seenL.add(k);return true});
+ S.plan=d.plan&&typeof d.plan==='object'?d.plan:{};if(Array.isArray(d.pm)&&d.pm.length)S.pm=d.pm;S.waf=!!d.waf;S.sample=false;
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const softRender=()=>{const a=document.activeElement;if(a&&a.tagName==='INPUT'&&a.type!=='checkbox'&&a.value)return;render()};
+function touch(){if(!Y.on||same(sharedDoc(),Y.base))return;Y.dirty=true;ysave();clearTimeout(pushT);pushT=setTimeout(sync,900)}
+const errText=e=>{const m=(e&&(e.message||e.error_description||e.error))||'';return /fetch|network|load failed/i.test(m)||!navigator.onLine?'offline':/jwt|401|unauthor|permission|sign in/i.test(m)?'signin':m||'Something went wrong'};
+async function sync(){if(!Y.on||busy)return;busy=true;const was=syncErr;
+ try{const c=await getNeon();
+  if(Y.dirty){const mine=sharedDoc(),{data,error}=await c.rpc('save_state',{p_version:Y.v,p_doc:mine});if(error)throw error;
+   if(data.ok){Y.v=data.version;Y.base=mine}else{const theirs=data.doc||{};applyDoc(merge3(Y.base||{},sharedDoc(),theirs));Y.base=theirs;Y.v=data.version;softRender()}}
+  else{const {data,error}=await c.from('household_state').select('doc,version').limit(1);if(error)throw error;const row=data&&data[0];
+   if(!row){const {data:ses}=await c.auth.getSession();if(ses&&ses.session){Y={on:false};auth='in';toast('This phone is no longer in a family. Your food and week are still saved here.')}else throw new Error('sign in')}
+   else if(row.version!==Y.v){applyDoc(same(sharedDoc(),Y.base)?row.doc:merge3(Y.base||{},sharedDoc(),row.doc));Y.base=row.doc;Y.v=row.version;softRender()}}
+  if(Y.on){Y.dirty=!same(sharedDoc(),Y.base);Y.at=Date.now()}syncErr=''}
+ catch(e){syncErr=errText(e);if(syncErr==='signin')auth='out'}
+ finally{busy=false;ysave();if(was!==syncErr||location.hash==='#family')softRender();else famLink();if(Y.on&&Y.dirty&&!syncErr){clearTimeout(pushT);pushT=setTimeout(sync,900)}}}
+async function famLoad(){if(auth==='loading')return;auth='loading';softRender();
+ try{const c=await getNeon(),{data}=await c.auth.getSession();
+  if(!data||!data.session){auth='out';return}
+  auth='in';const u=data.user||data.session.user||{};Y.me={name:u.name||'',email:u.email||''};
+  if(/neon_auth/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
+  const [h,m]=await Promise.all([c.from('households').select('name,code').limit(1),c.from('members').select('name')]);if(h.error)throw h.error;
+  if(h.data&&h.data[0]){Y.house=h.data[0];Y.members=(m.data||[]).map(x=>x.name||'Family member');if(!Y.on)await adopt(c)}
+  else if(Y.on){Y={on:false,me:Y.me}}
+  syncErr=''}
+ catch(e){const t=errText(e);if(auth==='loading')auth=t==='signin'?'out':'err';syncErr=t}
+ finally{if(auth==='loading')auth='out';ysave();softRender();if(Y.on)sync()}}
+// First sync on this phone: keep what is already here by adding it to the family's copy.
+async function adopt(c){const {data,error}=await c.from('household_state').select('doc,version').limit(1);if(error)throw error;const row=data&&data[0];if(!row)return;
+ const mine=sharedDoc();if(S.sample){mine.items=[];mine.list=[];mine.plan={}}
+ applyDoc(merge3({items:[],list:[],plan:{},pm:mine.pm,waf:mine.waf},mine,row.doc||{}));Y.on=true;Y.v=row.version;Y.base=row.doc||{};Y.dirty=!same(sharedDoc(),Y.base);Y.at=Date.now()}
+async function famDo(fn){if(famBusy)return;famBusy=true;render();try{await fn(await getNeon())}catch(e){const t=errText(e);toast(t==='offline'?'No connection — try again in a moment':t==='signin'?'Please sign in again':t)}finally{famBusy=false;ysave();render()}}
+const firstName=()=>((Y.me&&Y.me.name)||'').trim().split(/\s+/)[0]||'';
+const famAct={
+ fsignin:()=>famDo(async c=>{const {data}=await c.auth.getSession();if(data&&data.session){auth='idle';await famLoad();return}try{sessionStorage.setItem('ff.signin','1')}catch(e){}const r=await c.auth.signIn.social({provider:'google',callbackURL:location.origin+location.pathname});if(r&&r.error)throw r.error}),
+ fsignout:()=>famDo(async c=>{await c.auth.signOut();Y={on:false};auth='out';syncErr='';toast('Signed out. Your food and week are still saved on this phone.')}),
+ fleaveask:()=>{leaveAsk=true;render()},fleaveno:()=>{leaveAsk=false;render()},
+ fleave:()=>famDo(async c=>{const {error}=await c.rpc('leave_household');if(error)throw error;Y={on:false,me:Y.me};leaveAsk=false;toast('You left the family. A copy of everything stays on this phone.')}),
+ fshare:()=>{const txt='Join our family on Fridge First so we share one fridge, shopping list and meal plan.\n'+location.origin+location.pathname+'\nTap Family, sign in with Google, then enter code '+Y.house.code;if(navigator.share)navigator.share({title:'Fridge First',text:txt}).catch(()=>{});else copyText(txt,'Invite copied — paste it in the family chat')},
+ fsync:()=>{syncErr='';sync().then(()=>toast(syncErr?'Still can’t reach the family copy':'Up to date'))}
+};
+function famSubmit(f){const v=f.querySelector('input').value.trim();if(!v)return;
+ if(f.dataset.form==='fcreate')famDo(async c=>{const doc=sharedDoc();if(S.sample){doc.items=[];doc.list=[];doc.plan={}}const {data,error}=await c.rpc('create_household',{p_name:v,p_member:firstName(),p_doc:doc});if(error)throw error;applyDoc(doc);Y.house={name:data.name,code:data.code};Y.members=[firstName()||'You'];Y.on=true;Y.v=1;Y.base=doc;Y.dirty=false;Y.at=Date.now();toast('Family created. Share the code so everyone can join.')});
+ else famDo(async c=>{const {data,error}=await c.rpc('join_household',{p_code:v,p_member:firstName()});if(error)throw error;Y.house={name:data.name,code:data.code};await adopt(c);const m=await c.from('members').select('name');Y.members=(m.data||[]).map(x=>x.name||'Family member');toast('You’re in! This phone now shares '+data.name+'.');sync()})}
+function famLink(){const el=document.getElementById('fam');if(!el)return;const st=Y.on?(syncErr?'warn':'ok'):'';el.innerHTML=`<span class="dot ${st}"></span>${Y.on&&Y.house?esc(Y.house.name):'Family'}<span class="sr">${Y.on?(syncErr?', not synced':', synced'):''}</span>`;if(location.hash==='#family')el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')}
+const agoTxt=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':Math.round(m/1440)+' days ago'};
+function family(){
+ if(auth==='idle'&&(Y.on||Y.me))setTimeout(famLoad,0);
+ const hero=(h,l)=>`<section class="hero band sm"><div class="wrap"><h1>${h}</h1><p class="lede">${l}</p></div></section>`,dis=famBusy?' disabled':'';
+ if(Y.on&&Y.house){
+  const status=syncErr==='offline'?'No connection. Changes are saved on this phone and will sync when you’re back online.':syncErr==='signin'?'You’re signed out, so this phone isn’t syncing. Sign in again to catch up.':syncErr?'Couldn’t sync: '+esc(syncErr):Y.dirty?'Saving your latest changes…':'Up to date'+(Y.at?' · synced '+agoTxt(Y.at):'');
+  return hero(esc(Y.house.name),'Everyone in the family shares one fridge, one shopping list and one week of meals. Change something on one phone and it shows up on the others.')+`<section class="band"><div class="wrap"><div class="note"><span><span class="dot ${syncErr?'warn':'ok'}" style="display:inline-block;margin-right:8px"></span>${status}</span>${syncErr==='signin'?`<button class="btn" data-act="fsignin"${dis}>Sign in with Google</button>`:`<button class="btn ghost" data-act="fsync">Sync now</button>`}</div>
+  <div class="fam2"><div class="card"><span class="lab" style="margin:0">Family code</span><p class="code">${esc(Y.house.code)}</p><p class="why">Family members open Fridge First, tap Family, sign in with Google and enter this code.</p><div class="acts"><button class="btn red" data-act="fshare">Send invite</button></div></div>
+  <div class="card"><span class="lab" style="margin:0">In this family</span><div class="people">${(Y.members||[]).map(n=>`<span class="ing">${esc(n)}</span>`).join('')||'<span class="ing">Just you so far</span>'}</div>${Y.me&&Y.me.email?`<p class="why">Signed in as ${esc(Y.me.email)}</p>`:''}<div class="acts">${leaveAsk?`<span style="align-self:center">Leave ${esc(Y.house.name)}? A copy stays on this phone.</span><button class="btn red" data-act="fleave"${dis}>Yes, leave</button><button class="btn ghost" data-act="fleaveno">Cancel</button>`:`<button class="btn ghost" data-act="fsignout"${dis}>Sign out</button><button class="btn ghost" data-act="fleaveask">Leave family</button>`}</div></div></div></div></section>`}
+ if(auth==='in')return hero('Set up your family','You’re signed in'+(Y.me&&Y.me.email?' as '+esc(Y.me.email):'')+'. Start a family, or join one with a code.')+`<section class="band"><div class="wrap"><div class="fam2"><div class="card"><h3>Start a family</h3><p class="why">The fridge, shopping list and week on this phone become the family’s shared copy.</p><form class="add" data-form="fcreate"><label class="sr" for="in-fn">Family name</label><input id="in-fn" maxlength="60" autocomplete="off" placeholder="Family name, e.g. The Smiths"><button class="btn red"${dis}>Create family</button></form></div><div class="card"><h3>Join a family</h3><p class="why">Enter the 6-character code from a family member. Anything already on this phone gets added to the family’s copy.</p><form class="add" data-form="fjoin"><label class="sr" for="in-fc">Family code</label><input id="in-fc" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="Code, e.g. K7M2QX"><button class="btn"${dis}>Join family</button></form></div></div><div class="acts" style="margin-top:22px"><button class="btn ghost" data-act="fsignout"${dis}>Sign out</button></div></div></section>`;
+ return hero('Share with the family','One fridge, one shopping list and one week of meals on everyone’s phone. Sign in with Google to turn on sharing. No password to remember.')+`<section class="band"><div class="wrap narrow">${auth==='loading'||famBusy?'<p class="empty">Checking your sign-in…</p>':`${auth==='err'?`<div class="note"><span>${syncErr==='offline'?'No connection right now. Try again in a moment.':'Sign-in couldn’t be checked. Try again.'}</span></div>`:''}<div class="acts"><button class="btn red" data-act="fsignin">Sign in with Google</button></div><p class="fine" style="margin-top:14px;font-size:15px">Sharing is optional. Fridge First keeps working on this phone without signing in, and everything you’ve saved here stays put either way.</p>`}</div></section>`}
+const VIEWS={tonight,week,fridge,recipes,list,family};
 function render(){let v=location.hash.slice(1);if(!VIEWS[v])v='tonight';
  const open=S.list.filter(l=>!l.done).length;
  document.getElementById('nav').innerHTML=[['tonight','Tonight'],['week','Week'],['fridge','Fridge',S.items.length],['recipes','Recipes'],['list','List',open]].map(([k,l,c])=>`<a href="#${k}"${v===k?' aria-current="page"':''}>${l}${c?`<b>${c}</b>`:''}</a>`).join('');
- document.getElementById('main').innerHTML=VIEWS[v]()}
+ document.getElementById('main').innerHTML=VIEWS[v]();famLink()}
 function toast(msg,undo){const t=document.getElementById('toast');t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button type="button" id="undo">Undo</button>':''}`;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),undo?6000:2800);if(undo)document.getElementById('undo').onclick=()=>{undo();t.classList.remove('show')}}
 function addList(n){if(S.list.some(l=>l.name.toLowerCase()===n.toLowerCase()))return 0;S.list.push({id:uid(),name:n,done:false});return 1}
 function copyText(txt,msg='List copied'){const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?msg:'Copy blocked here — select the text and copy it by hand')};try{navigator.clipboard.writeText(txt).then(()=>toast(msg),fb)}catch(e){fb()}}
 document.getElementById('ings').innerHTML=Object.values(NAME).map(n=>`<option value="${esc(n)}">`).join('');
-document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();const inp=f.querySelector('input'),v=inp.value.trim(),id=inp.id;if(!v)return;
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();if(f.dataset.form[0]==='f'){famSubmit(f);return}const inp=f.querySelector('input'),v=inp.value.trim(),id=inp.id;if(!v)return;
  if(f.dataset.form==='add')addText(v);else{const c=v.split(',').map(s=>s.trim()).filter(Boolean).reduce((a,n)=>a+addList(n),0);toast(c?'Added to list':'Already on your list');save();render()}
  const n=document.getElementById(id);if(n){n.value='';n.focus()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const a=b.dataset.act,id=b.dataset.id;
+ if(famAct[a]){if(!b.disabled)famAct[a]();return}
  if(a==='quick'){addText(NAME[b.dataset.k]);return}
  if(a==='copy'){const txt=S.list.filter(l=>!l.done).map(l=>'- '+l.name).join('\n');if(txt)copyText('Shopping list\n'+txt);else toast('Nothing left to buy');return}
  if(a==='wshare'){const txt=weekText();if(navigator.share)navigator.share({title:'Meals this week',text:txt}).catch(()=>{});else copyText(txt,'Week copied — paste it in the family chat');return}
@@ -445,8 +528,14 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act;
  else if(a==='age'){const i=S.items.find(i=>i.id===t.dataset.id);if(i)i.at=Date.now()-(+t.value)*DAY}
  else return;save();render()});
 document.addEventListener('input',e=>{if(e.target.id==='rq'){S.rq=e.target.value;document.getElementById('rres').innerHTML=recipeResults();save()}});
-window.addEventListener('hashchange',()=>{confirmClear=false;render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{confirmClear=false;leaveAsk=false;render();window.scrollTo(0,0);if(Y.on){if(location.hash==='#family')famLoad();else if(Date.now()-(Y.at||0)>5000)sync()}});
+let back=false;try{back=sessionStorage.getItem('ff.signin')==='1';sessionStorage.removeItem('ff.signin')}catch(e){}
+if(back||/neon_auth/.test(location.search)){if(location.hash!=='#family')history.replaceState(null,'',location.pathname+location.search+'#family');Y.me=Y.me||{}}
 render();
+if(Y.on||back||/neon_auth/.test(location.search))setTimeout(famLoad,0);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Y.on)sync()});
+window.addEventListener('online',()=>{if(Y.on)sync()});
+setInterval(()=>{if(Y.on&&!document.hidden)sync()},30000);
 }
 </script>
 </body>
