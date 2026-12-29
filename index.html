@@ -208,7 +208,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc);flex:none}
 .steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--acci);display:grid;place-items:center;font-weight:700;font-size:15px}
 .dacts{display:grid;gap:8px;margin-top:22px}
 .addb{font:inherit;font-size:15px;font-weight:600;min-height:38px;padding:6px 13px;border-radius:11px;background:none;border:1.5px solid var(--line);color:var(--ink);cursor:pointer}.addb.on{border-style:dashed;color:var(--mut);cursor:default;font-weight:500}
-.nutb{margin-top:12px}.nutp{margin-top:10px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px}.nsv{margin:0 0 10px;font-size:15px}.nut{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.nut div{background:var(--soft);border-radius:12px;padding:10px 2px;text-align:center}.nut b{display:block;font-family:var(--hf);font-weight:var(--hw);font-size:19px;color:var(--head);white-space:nowrap}.nut small{font-size:12px;color:var(--mut)}
+.nutb{margin-top:12px}.nutp{margin-top:10px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px}.nsv{margin:0 0 10px;font-size:15px}.nut{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.nut div{background:var(--soft);border-radius:12px;padding:10px 2px;text-align:center}.nut b{display:block;font-family:var(--hf);font-weight:var(--hw);font-size:19px;color:var(--head);white-space:nowrap}.nut small{font-size:12px;color:var(--mut)}.nutp{cursor:pointer}.nmore{display:block;margin:6px 0 0;min-height:40px}.nfacts{margin-top:12px;border-top:2px solid var(--ink)}.nr{display:grid;grid-template-columns:1fr auto 78px;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.nr span:first-child{font-weight:600}.nr span:last-child{text-align:right;color:var(--mut)}.nr.sub span:first-child{font-weight:400;padding-left:16px}.nr.head{font-size:12px;color:var(--mut);padding:6px 0}.nr.head span:first-child{font-weight:400}.nr.head span:last-child{white-space:nowrap}
 /* look picker */
 .looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 .lk{font:inherit;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:22px;padding:10px 10px 14px;cursor:pointer;display:grid;gap:4px}
@@ -605,171 +605,172 @@ function tonightNight(){const p=picks(),tp=tonightPlan(),tx=tp?{r:tp,m:match(tp)
  const p2={...p,more:p.more};return o+(p.more.length||p.near.length||p.sides.length?moreSecs(p2).replace('<h2>More you can make now</h2>',''):'<p class="sub">Add more ingredients to see more ideas.</p>')}
 const tonight=()=>S.look==='garden'?tonightGarden():S.look==='night'?tonightNight():tonightClassic();
 // ---- Recipe page
-// ---- Nutrition: one line per recipe, in recipe order. Serving|calories|protein g|carbs g|fat g|sodium mg. Estimates for the needed ingredients only.
-const NUT=`1 quesadilla (1 large tortilla, 3 oz beef)|520|30|36|28|980
-1 bowl (1 cup rice, 4 oz beef)|560|28|52|25|620
-about 1½ cups (1½ oz chips, ⅓ cup cheese)|430|15|34|26|720
-1 burger (4 oz patty, cheese, bun)|480|28|28|28|780
-1 wrap|560|29|42|30|1050
-4 meatballs (about 4 oz)|300|23|8|19|480
-about 1½ cups|380|27|14|24|900
-1 stuffed pepper|360|22|28|17|560
-3 taquitos|390|21|33|19|620
-1 breast (about 6 oz cooked)|280|52|0|7|420
-4 tenders (about 5 oz)|330|38|18|11|560
-1 wrap|430|34|36|15|1250
-2 fajitas (2 small tortillas, 4 oz chicken)|420|34|42|12|780
-about 1 cup (5 oz chicken)|320|38|22|8|820
-1 cutlet (about 6 oz) with sauce and cheese|450|48|22|18|900
-1 quesadilla|530|35|48|21|1150
-2 thighs (about 6 oz meat, skin on)|440|36|0|32|460
-6 wing pieces|430|36|0|31|480
-1 bowl (1 cup rice, 5 oz chicken)|520|40|66|8|1100
-1 wrap|460|34|35|20|920
-about 2 cups (5 oz chicken plus vegetables)|330|40|14|12|480
-1 stuffed breast|390|50|4|19|560
-1 large salad (about 3 cups, 4 oz chicken)|380|36|20|17|620
-about 1½ cups|560|38|52|21|640
-about 1½ cups|400|13|58|12|880
-about 1½ cups (1 sausage link)|380|16|12|30|820
-about 1½ cups|440|16|30|28|840
-about 1½ cups|360|15|14|27|900
-1 hot dog in a bun|310|11|24|18|800
-2 pieces|320|9|22|22|760
-3 slices|130|9|0|10|400
-1 sandwich|420|15|30|27|820
-1 sandwich|430|24|28|24|900
-1 chop (about 6 oz)|340|38|12|15|640
-2 pockets|420|17|26|27|980
-3 sliders|450|24|42|20|1150
-1 tortilla pizza|360|16|34|17|780
-1 piece (about 6 inches)|380|17|44|14|820
-2 calzones|400|13|30|25|860
-1 fillet (about 6 oz)|350|34|0|22|380
-1 bowl (1 cup rice, 5 oz salmon)|600|35|60|22|880
-2 tacos|380|24|40|13|720
-about 6 oz (10–12 large shrimp)|240|30|2|12|620
-about 1 cup (4 oz)|250|22|20|8|560
-1 fillet (about 6 oz)|200|36|1|6|420
-1 sandwich|430|30|42|14|720
-1 fillet plus 1 cup fries|500|34|52|16|640
-1 burrito|450|22|36|24|880
-3 egg bites (2 eggs)|220|15|2|17|380
-6 sticks (2 slices of bread)|290|11|36|11|380
-1 toast with 1 egg|310|12|24|19|380
-about 1 cup (5 oz)|220|17|10|12|620
-1 burger (4 oz patty, bun)|380|27|26|18|560
-3 lettuce wraps (4 oz turkey)|300|28|8|17|520
-1 large salad (about 3 cups, 4 oz beef)|460|27|22|29|680
-about 6 oz|380|40|1|23|440
-1 sandwich|580|38|40|29|1050
-1 quesadilla|470|21|52|19|980
-1 burrito|440|19|52|17|1050
-about 1½ cups|560|22|56|27|1000
-1 sandwich|440|29|28|23|860
-1 sandwich|400|15|30|25|780
-about 1½ cups|450|14|38|27|820
-about 1½ cups|480|14|42|28|780
-1 loaded potato|420|14|48|19|480
-1 cup|180|4|32|5|300
-1 cup (about 4 oz)|190|4|34|5|300
-1 cup|170|2|32|5|300
-1 cup|90|4|8|5|220
-1 cup|110|4|11|6|240
-1 cup|100|5|6|6|300
-1 cup|80|2|9|4|220
-1 cup|90|3|8|5|560
-1 cup|90|4|5|7|260
-1 ear with butter|140|4|22|4|180
-1 cup|120|1|20|4|220
-1 cup|100|4|15|3|240
-2 slices|300|10|30|16|520
-3 sticks|300|20|16|17|620
-1 cup|130|0|30|2|5
-2 donuts|320|4|40|16|620
-2 eggs plus 1 slice of toast|290|15|16|18|420
-2 tacos|350|17|28|18|620
-1 omelet (3 eggs)|400|30|3|29|820
-1 sandwich|380|15|28|23|900
-about 1½ cups with 1 egg|330|12|36|15|420
-2 thighs (about 6 oz meat, skin on)|500|36|16|32|760
-6 wing pieces|440|36|1|32|520
-8 nuggets (about 5 oz)|320|36|18|11|560
-3 taquitos|380|25|32|16|640
-1 quesadilla|620|40|36|34|1350
-1 mini loaf (about 5 oz)|330|26|12|19|560
-1 chimichanga|560|30|46|28|1100
-1 sandwich|580|33|30|36|980
-2 fajitas (2 small tortillas, 4 oz steak)|460|32|42|18|760
-1 chop (about 6 oz)|380|40|16|16|560
-about 2 cups (1 sausage link plus vegetables)|400|16|16|30|820
-1 fillet (about 6 oz)|400|35|12|22|880
-2 tacos|340|28|34|10|560
-2 patties|260|28|12|11|520
-1 quesadilla|520|22|38|31|1150
-2 boats (1 zucchini)|360|19|14|26|860
-1 quesadilla|460|24|36|24|880
-2 egg cups|240|17|1|18|420
-2 eggs|140|12|1|10|125
-2 slices|260|5|38|10|300
-1 cup (about 6 wedges)|190|4|34|5|300
-1 cup (about 12 tots)|220|2|28|11|420
-1 medium sweet potato with butter|160|2|30|4|90
-1 cup|80|3|7|5|220
-4 mushrooms|160|5|6|13|280
-2 bundles|150|7|7|10|320
-4 halves|180|5|4|16|240
-3 knots|240|4|28|12|640
-about 12 chips (1 tortilla)|170|4|26|6|380
-1 hand pie|200|2|26|10|260
-1 cup|300|8|50|7|680
-1 cup|290|6|52|6|620
-1 cup|340|9|48|12|860
-1 thigh plus 1 cup rice|520|30|50|21|820
-¾ cup (beans only)|170|8|27|3|520
-1 mound (about 1 cup)|450|8|58|22|620
-1 mound plus 4 oz shrimp|560|28|62|22|980
-1 mound plus 4 oz chicken|600|36|62|23|900
-1 mound plus 5 oz steak|720|40|58|36|860
-5 pieces (½ plantain)|190|1|36|6|300
-5 slices (½ plantain)|180|1|38|4|10
-1 thigh plus 1 cup stew (no rice)|380|27|20|21|780
-about 5 oz steak with onions|330|34|6|18|620
-1 chop (about 6 oz)|310|38|1|16|560
-2 skewers (about 5 oz chicken)|360|32|12|20|680
-1 cup (no rice)|360|24|14|23|760
-2 eggs with ham|240|18|3|17|620
-about 5 oz|380|33|1|27|620
-1 pastel|300|10|34|14|560
-2 empanadillas|460|18|40|25|760
-2 cups|430|28|46|14|820
-1 cup (no rice)|330|34|10|17|720
-1 cup (no rice)|380|24|18|23|740
-1 cup|290|8|50|6|520
-¾ cup (beans only)|190|9|28|5|480
-about 5 oz|370|33|2|25|600
-1 sandwich|560|36|46|25|1500
-1 sandwich|580|34|52|25|820
-1 steak (about 5 oz) with onions|300|34|4|16|480
-1 cup|360|36|6|21|560
-2 thighs (about 6 oz meat, skin on)|460|36|4|32|620
-1 thigh plus 1 cup stew (no rice)|400|27|24|21|780
-about 5 oz|420|32|3|31|640
-1 cup|350|2|58|12|320
-2 potato balls|420|17|46|18|520
-3 croquetas|240|11|20|13|560
-1 pastelito|230|3|32|10|240
-2 eggs with sauce|230|14|10|15|520
-1 piece (about 6 inches)|260|6|34|11|420
-1 cup rice plus 1 fried egg|340|11|50|10|380
-1 cup|420|19|36|22|860
-2 cups|300|24|28|10|780
-1 cup (about 5 oz shrimp, no rice)|240|28|12|9|780
-1 burger|560|30|34|33|820
-about 1½ cups (no rice)|440|36|28|20|760
-about 1 cup (½ plantain)|170|1|34|5|240
-¾ cup|250|7|44|5|110`.split('\n').map(l=>{const [sv,cal,p,c,f,na]=l.split('|');return{sv,cal:+cal,p:+p,c:+c,f:+f,na:+na}});
-let nutOpen=null;
+// ---- Nutrition: one line per recipe, in recipe order. Serving|calories|protein g|carbs g|fat g|sodium mg|saturated fat g|cholesterol mg|fiber g|sugars g. Estimates for the needed ingredients only.
+const NUT=`1 quesadilla (1 large tortilla, 3 oz beef)|520|30|36|28|980|13|95|2|2
+1 bowl (1 cup rice, 4 oz beef)|560|28|52|25|620|9|80|2|2
+about 1½ cups (1½ oz chips, ⅓ cup cheese)|430|15|34|26|720|10|35|3|2
+1 burger (4 oz patty, cheese, bun)|480|28|28|28|780|12|95|1|5
+1 wrap|560|29|42|30|1050|13|90|3|3
+4 meatballs (about 4 oz)|300|23|8|19|480|7|120|0|1
+about 1½ cups|380|27|14|24|900|9|80|3|4
+1 stuffed pepper|360|22|28|17|560|7|65|3|6
+3 taquitos|390|21|33|19|620|7|60|3|1
+1 breast (about 6 oz cooked)|280|52|0|7|420|2|145|0|0
+4 tenders (about 5 oz)|330|38|18|11|560|2|150|1|1
+1 wrap|430|34|36|15|1250|5|95|2|2
+2 fajitas (2 small tortillas, 4 oz chicken)|420|34|42|12|780|3|85|4|5
+about 1 cup (5 oz chicken)|320|38|22|8|820|2|105|0|18
+1 cutlet (about 6 oz) with sauce and cheese|450|48|22|18|900|7|190|2|5
+1 quesadilla|530|35|48|21|1150|10|110|2|12
+2 thighs (about 6 oz meat, skin on)|440|36|0|32|460|9|190|0|0
+6 wing pieces|430|36|0|31|480|9|150|0|0
+1 bowl (1 cup rice, 5 oz chicken)|520|40|66|8|1100|2|105|1|14
+1 wrap|460|34|35|20|920|4|95|2|2
+about 2 cups (5 oz chicken plus vegetables)|330|40|14|12|480|2|105|4|5
+1 stuffed breast|390|50|4|19|560|9|170|1|1
+1 large salad (about 3 cups, 4 oz chicken)|380|36|20|17|620|4|130|3|4
+about 1½ cups|560|38|52|21|640|11|125|3|5
+about 1½ cups|400|13|58|12|880|3|185|2|2
+about 1½ cups (1 sausage link)|380|16|12|30|820|11|70|3|6
+about 1½ cups|440|16|30|28|840|10|65|3|2
+about 1½ cups|360|15|14|27|900|10|65|4|6
+1 hot dog in a bun|310|11|24|18|800|7|35|1|4
+2 pieces|320|9|22|22|760|8|30|0|5
+3 slices|130|9|0|10|400|4|30|0|0
+1 sandwich|420|15|30|27|820|8|35|2|5
+1 sandwich|430|24|28|24|900|10|225|1|4
+1 chop (about 6 oz)|340|38|12|15|640|5|110|0|11
+2 pockets|420|17|26|27|980|12|45|0|6
+3 sliders|450|24|42|20|1150|10|70|2|9
+1 tortilla pizza|360|16|34|17|780|8|35|2|4
+1 piece (about 6 inches)|380|17|44|14|820|7|30|3|5
+2 calzones|400|13|30|25|860|11|25|1|7
+1 fillet (about 6 oz)|350|34|0|22|380|4|95|0|0
+1 bowl (1 cup rice, 5 oz salmon)|600|35|60|22|880|4|80|1|10
+2 tacos|380|24|40|13|720|3|150|3|3
+about 6 oz (10–12 large shrimp)|240|30|2|12|620|7|300|0|0
+about 1 cup (4 oz)|250|22|20|8|560|2|205|1|1
+1 fillet (about 6 oz)|200|36|1|6|420|1|95|0|0
+1 sandwich|430|30|42|14|720|3|115|2|5
+1 fillet plus 1 cup fries|500|34|52|16|640|3|120|4|2
+1 burrito|450|22|36|24|880|10|300|2|2
+3 egg bites (2 eggs)|220|15|2|17|380|8|390|0|1
+6 sticks (2 slices of bread)|290|11|36|11|380|4|130|2|8
+1 toast with 1 egg|310|12|24|19|380|4|185|6|2
+about 1 cup (5 oz)|220|17|10|12|620|2|0|2|2
+1 burger (4 oz patty, bun)|380|27|26|18|560|5|95|1|4
+3 lettuce wraps (4 oz turkey)|300|28|8|17|520|5|105|2|3
+1 large salad (about 3 cups, 4 oz beef)|460|27|22|29|680|12|90|5|5
+about 6 oz|380|40|1|23|440|9|125|0|0
+1 sandwich|580|38|40|29|1050|13|115|2|6
+1 quesadilla|470|21|52|19|980|9|35|9|2
+1 burrito|440|19|52|17|1050|8|30|8|2
+about 1½ cups|560|22|56|27|1000|11|60|4|9
+1 sandwich|440|29|28|23|860|8|65|2|3
+1 sandwich|400|15|30|25|780|14|65|2|4
+about 1½ cups|450|14|38|27|820|11|45|3|2
+about 1½ cups|480|14|42|28|780|11|45|4|2
+1 loaded potato|420|14|48|19|480|10|45|5|3
+1 cup|180|4|32|5|300|1|0|3|1
+1 cup (about 4 oz)|190|4|34|5|300|1|0|3|1
+1 cup|170|2|32|5|300|1|0|5|7
+1 cup|90|4|8|5|220|1|0|3|2
+1 cup|110|4|11|6|240|1|0|4|3
+1 cup|100|5|6|6|300|2|5|2|4
+1 cup|80|2|9|4|220|1|0|4|4
+1 cup|90|3|8|5|560|1|0|3|3
+1 cup|90|4|5|7|260|3|10|1|3
+1 ear with butter|140|4|22|4|180|2|10|2|6
+1 cup|120|1|20|4|220|2|10|4|14
+1 cup|100|4|15|3|240|1|5|5|5
+2 slices|300|10|30|16|520|9|35|1|2
+3 sticks|300|20|16|17|620|9|110|1|2
+1 cup|130|0|30|2|5|1|5|4|24
+2 donuts|320|4|40|16|620|8|15|1|16
+2 eggs plus 1 slice of toast|290|15|16|18|420|6|380|1|2
+2 tacos|350|17|28|18|620|6|300|2|1
+1 omelet (3 eggs)|400|30|3|29|820|13|600|0|2
+1 sandwich|380|15|28|23|900|10|210|1|3
+about 1½ cups with 1 egg|330|12|36|15|420|4|190|4|2
+2 thighs (about 6 oz meat, skin on)|500|36|16|32|760|9|190|0|13
+6 wing pieces|440|36|1|32|520|9|150|0|0
+8 nuggets (about 5 oz)|320|36|18|11|560|2|150|1|1
+3 taquitos|380|25|32|16|640|6|70|3|1
+1 quesadilla|620|40|36|34|1350|14|135|2|2
+1 mini loaf (about 5 oz)|330|26|12|19|560|7|130|1|5
+1 chimichanga|560|30|46|28|1100|11|80|6|3
+1 sandwich|580|33|30|36|980|16|110|2|5
+2 fajitas (2 small tortillas, 4 oz steak)|460|32|42|18|760|6|70|4|5
+1 chop (about 6 oz)|380|40|16|16|560|5|150|1|1
+about 2 cups (1 sausage link plus vegetables)|400|16|16|30|820|10|65|4|6
+1 fillet (about 6 oz)|400|35|12|22|880|4|95|0|10
+2 tacos|340|28|34|10|560|2|65|4|3
+2 patties|260|28|12|11|520|2|130|1|1
+1 quesadilla|520|22|38|31|1150|14|65|2|3
+2 boats (1 zucchini)|360|19|14|26|860|10|65|3|9
+1 quesadilla|460|24|36|24|880|10|300|2|2
+2 egg cups|240|17|1|18|420|6|385|0|1
+2 eggs|140|12|1|10|125|3|370|0|1
+2 slices|260|5|38|10|300|6|25|2|13
+1 cup (about 6 wedges)|190|4|34|5|300|1|0|3|1
+1 cup (about 12 tots)|220|2|28|11|420|2|0|3|1
+1 medium sweet potato with butter|160|2|30|4|90|2|10|4|7
+1 cup|80|3|7|5|220|1|0|3|2
+4 mushrooms|160|5|6|13|280|7|35|1|2
+2 bundles|150|7|7|10|320|3|20|3|5
+4 halves|180|5|4|16|240|9|45|1|2
+3 knots|240|4|28|12|640|6|20|1|3
+about 12 chips (1 tortilla)|170|4|26|6|380|2|0|1|1
+1 hand pie|200|2|26|10|260|4|5|1|10
+1 cup|300|8|50|7|680|1|0|4|2
+1 cup|290|6|52|6|620|1|0|2|3
+1 cup|340|9|48|12|860|4|35|1|2
+1 thigh plus 1 cup rice|520|30|50|21|820|5|105|2|3
+¾ cup (beans only)|170|8|27|3|520|1|0|8|3
+1 mound (about 1 cup)|450|8|58|22|620|5|15|4|6
+1 mound plus 4 oz shrimp|560|28|62|22|980|6|160|5|8
+1 mound plus 4 oz chicken|600|36|62|23|900|5|90|5|8
+1 mound plus 5 oz steak|720|40|58|36|860|11|95|4|6
+5 pieces (½ plantain)|190|1|36|6|300|1|0|3|3
+5 slices (½ plantain)|180|1|38|4|10|1|0|3|20
+1 thigh plus 1 cup stew (no rice)|380|27|20|21|780|6|110|3|5
+about 5 oz steak with onions|330|34|6|18|620|6|90|1|3
+1 chop (about 6 oz)|310|38|1|16|560|5|110|0|0
+2 skewers (about 5 oz chicken)|360|32|12|20|680|5|150|0|9
+1 cup (no rice)|360|24|14|23|760|9|80|2|4
+2 eggs with ham|240|18|3|17|620|5|400|0|1
+about 5 oz|380|33|1|27|620|10|125|0|0
+1 pastel|300|10|34|14|560|4|30|3|5
+2 empanadillas|460|18|40|25|760|9|55|2|2
+2 cups|430|28|46|14|820|5|75|6|8
+1 cup (no rice)|330|34|10|17|720|6|90|2|6
+1 cup (no rice)|380|24|18|23|740|9|80|2|8
+1 cup|290|8|50|6|520|1|5|6|2
+¾ cup (beans only)|190|9|28|5|480|1|0|9|3
+about 5 oz|370|33|2|25|600|9|125|0|1
+1 sandwich|560|36|46|25|1500|11|105|2|4
+1 sandwich|580|34|52|25|820|8|85|3|5
+1 steak (about 5 oz) with onions|300|34|4|16|480|6|90|1|2
+1 cup|360|36|6|21|560|8|105|1|2
+2 thighs (about 6 oz meat, skin on)|460|36|4|32|620|9|190|0|2
+1 thigh plus 1 cup stew (no rice)|400|27|24|21|780|6|110|3|7
+about 5 oz|420|32|3|31|640|11|120|0|1
+1 cup|350|2|58|12|320|2|0|4|4
+2 potato balls|420|17|46|18|520|6|110|4|3
+3 croquetas|240|11|20|13|560|6|70|1|3
+1 pastelito|230|3|32|10|240|4|10|1|16
+2 eggs with sauce|230|14|10|15|520|4|370|2|6
+1 piece (about 6 inches)|260|6|34|11|420|6|25|1|2
+1 cup rice plus 1 fried egg|340|11|50|10|380|3|185|1|3
+1 cup|420|19|36|22|860|7|35|9|7
+2 cups|300|24|28|10|780|3|95|3|4
+1 cup (about 5 oz shrimp, no rice)|240|28|12|9|780|1|215|3|7
+1 burger|560|30|34|33|820|13|100|2|5
+about 1½ cups (no rice)|440|36|28|20|760|7|105|4|6
+about 1 cup (½ plantain)|170|1|34|5|240|1|0|3|3
+¾ cup|250|7|44|5|110|3|15|0|22`.split('\n').map(l=>{const [sv,cal,p,c,f,na,sat,ch,fi,su]=l.split('|');return{sv,cal:+cal,p:+p,c:+c,f:+f,na:+na,sat:+sat,ch:+ch,fi:+fi,su:+su}});
+let nutOpen=null,nutFull=false;
+const DV={f:78,sat:20,ch:300,na:2300,c:275,fi:28,p:50},nrow=(l,v,u,k,sub)=>`<div class="nr${sub?' sub':''}"><span>${l}</span><span>${v}${u?' '+u:''}</span><span>${k?Math.round(v/DV[k]*100)+'%':''}</span></div>`;
 // ---- Eating preferences: filters on the estimates above. Kept on this phone. Planned meals and direct links are never hidden.
 const NOMEAT=new Set(['tuna','vienna','porkrinds']);
 const DIETS=[['hp','High protein','Dinners with 30 g of protein or more per serving, and breakfasts with 15 g or more. Sides and snacks stay.',(r,n)=>r.ty==='m'?n.p>=30:r.ty==='b'?n.p>=15:true],
@@ -782,7 +783,7 @@ const dietOK=(r,ds=S.diet)=>ds.every(k=>{const d=DIETS.find(x=>x[0]===k);return!
 function diet(){const base=R.filter(r=>!r.pk||S.packs.some(k=>inPk(r,k))),now=base.filter(r=>dietOK(r)).length;
  return`<button class="backl" data-act="back">${ICON.chev}Back</button><h1>Eating preferences</h1><p class="sub">Pick what fits your family. Tonight, the week planner and Recipes then only suggest dishes that match. Choose more than one to narrow it further.</p>${S.diet.length?`<p class="pill" style="display:inline-block;margin-bottom:12px">${now} of ${base.length} recipes match your choices</p>`:''}<div class="looks">${DIETS.map(([k,n,d,f])=>{const on=S.diet.includes(k),c=base.filter(r=>f(r,NUT[r.id])).length;return`<div class="card pk${on?' on':''}"><h3>${n}</h3><p class="why">${d}</p><p class="fine" style="font-size:14px;margin:0">${c} of ${base.length} recipes fit.</p><div class="acts"><button class="btn${on?' ghost':''}" data-act="diet" data-v="${k}" aria-pressed="${on}">${on?'Turn off':'Turn on'}</button></div></div>`}).join('')}</div><p class="fine" style="margin-top:16px">These use the app’s own nutrition estimates, so treat them as a guide. They are not medical advice. If a doctor has given you limits, check the numbers on your own ingredients. This choice is saved on this phone.</p>`}
 function nutBlock(r){const n=NUT[r.id];if(!n)return'';const on=nutOpen===r.id;
- return`<button class="btn ghost nutb" data-act="nut" data-r="${r.id}" aria-expanded="${on}">${on?'Hide nutrition':'Nutrition per serving'}</button>${on?`<div class="nutp"><p class="nsv"><b>Serving:</b> ${esc(n.sv)}</p><div class="nut"><div><b>${n.cal}</b><small>Calories</small></div><div><b>${n.p} g</b><small>Protein</small></div><div><b>${n.c} g</b><small>Carbs</small></div><div><b>${n.f} g</b><small>Fat</small></div></div><p class="nsv" style="margin:10px 0 0"><b>Sodium:</b> about ${n.na} mg, before any salt added at the table</p><p class="fine">Approximate values, estimated from typical ingredients and the amounts in the steps. Optional add-ons${bare(r)?', the suggested side':''} and anything served alongside are not included. Not for medical use.</p></div>`:''}`}
+ return`<button class="btn ghost nutb" data-act="nut" data-r="${r.id}" aria-expanded="${on}">${on?'Hide nutrition':'Nutrition per serving'}</button>${on?`<div class="nutp" data-act="nutmore" data-r="${r.id}"><p class="nsv"><b>Serving:</b> ${esc(n.sv)}</p><div class="nut"><div><b>${n.cal}</b><small>Calories</small></div><div><b>${n.p} g</b><small>Protein</small></div><div><b>${n.c} g</b><small>Carbs</small></div><div><b>${n.f} g</b><small>Fat</small></div></div>${nutFull?`<div class="nfacts"><div class="nr head"><span>Per serving</span><span>Amount</span><span>Daily value</span></div>${nrow('Calories',n.cal,'')}${nrow('Total fat',n.f,'g','f')}${nrow('Saturated fat',n.sat,'g','sat',1)}${nrow('Cholesterol',n.ch,'mg','ch')}${nrow('Sodium',n.na,'mg','na')}${nrow('Total carbs',n.c,'g','c')}${nrow('Fiber',n.fi,'g','fi',1)}${nrow('Sugars',n.su,'g','',1)}${nrow('Protein',n.p,'g','p')}</div>`:`<p class="nsv" style="margin:10px 0 0"><b>Sodium:</b> about ${n.na} mg</p>`}<button class="lnk nmore" data-act="nutmore" data-r="${r.id}" aria-expanded="${nutFull}">${nutFull?'Show less':'Tap for all nutrition values'}</button><p class="fine">Approximate values, estimated from typical ingredients and the amounts in the steps. ${nutFull?'Daily values are based on a 2,000 calorie diet. Sodium is before any salt added at the table. ':''}Optional add-ons${bare(r)?', the suggested side':''} and anything served alongside are not included. Not for medical use.</p></div>`:''}`}
 function sideBlock(r){if(!bare(r))return'';const sl=weekSlots().find(s=>{const p=planned(s.key);return p&&p.r===r.id&&!p.done});let sid,lab;
  if(sl){sid=planned(sl.key).s;lab='Side for '+dayName(sl.d)+' '+MNAME[sl.m].toLowerCase()}else{if(sideTmp.r!==r.id||!R[sideTmp.s])sideTmp={r:r.id,s:pickSide(r),skip:[]};sid=sideTmp.s;lab='Add a side'}
  const x=R[sid];if(!x)return'';
@@ -960,7 +961,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='quick'){addText(NAME[b.dataset.k]);return}
  if(a==='back'){if(history.length>1)history.back();else location.hash='#tonight';return}
  if(a==='day'){goDay=b.dataset.day;if(location.hash==='#week')render();else location.hash='#week';return}
- if(a==='nut'){const i=+b.dataset.r;nutOpen=nutOpen===i?null:i;render();return}
+ if(a==='nut'){const i=+b.dataset.r;nutOpen=nutOpen===i?null:i;nutFull=false;render();return}
+ if(a==='nutmore'){nutFull=!nutFull;render();return}
  if(a==='planweek'){const n=fillWeek();save();if(n)toast('Planned '+n+' meal'+(n>1?'s':''));location.hash='#week';return}
  if(a==='copy'){const txt=S.list.filter(l=>!l.done).map(l=>'- '+l.name).join('\n');if(txt)copyText('Shopping list\n'+txt);else toast('Nothing left to buy');return}
  if(a==='wshare'){const txt=weekText();if(navigator.share)navigator.share({title:'Meals this week',text:txt}).catch(()=>{});else copyText(txt,'Week copied — paste it in the family chat');return}
