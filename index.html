@@ -605,8 +605,8 @@ function tonightNight(){const p=picks(),tp=tonightPlan(),tx=tp?{r:tp,m:match(tp)
  const p2={...p,more:p.more};return o+(p.more.length||p.near.length||p.sides.length?moreSecs(p2).replace('<h2>More you can make now</h2>',''):'<p class="sub">Add more ingredients to see more ideas.</p>')}
 const tonight=()=>S.look==='garden'?tonightGarden():S.look==='night'?tonightNight():tonightClassic();
 // ---- Recipe page
-// ---- Nutrition: one line per recipe, in recipe order. Anchor ingredients (chicken thighs, 80/20 ground beef, pork shoulder, salmon, green plantain, yuca, flour tortillas, rice, cheddar) were checked against USDA FoodData Central figures, Dec 2026. Serving|calories|protein g|carbs g|fat g|sodium mg|saturated fat g|cholesterol mg|fiber g|sugars g. Estimates for the needed ingredients only.
-const NUT=`1 quesadilla (1 large tortilla, 3 oz beef)|520|30|36|28|980|13|95|2|2
+// ---- Nutrition: one line per recipe, in recipe order. Anchor ingredients (chicken thighs, 80/20 ground beef, pork shoulder, salmon, green plantain, yuca, flour tortillas, rice, cheddar) were checked against USDA FoodData Central figures, Dec 2026; so were sodium, saturated fat and cholesterol for eggs, cheddar, ham, hot dogs, smoked sausage, shrimp, soy and teriyaki sauce. Serving|calories|protein g|carbs g|fat g|sodium mg|saturated fat g|cholesterol mg|fiber g|sugars g. Estimates for the needed ingredients only.
+const NUT=`1 quesadilla (1 large tortilla, 3 oz beef)|520|30|36|28|980|15|115|2|2
 1 bowl (1 cup rice, 4 oz beef)|560|28|52|25|620|9|80|2|2
 about 1½ cups (1½ oz chips, ⅓ cup cheese)|430|15|34|26|720|10|35|3|2
 1 burger (4 oz patty, cheese, bun)|480|28|28|28|780|12|95|1|5
@@ -631,17 +631,17 @@ about 2 cups (5 oz chicken plus vegetables)|330|40|14|12|480|2|105|4|5
 1 large salad (about 3 cups, 4 oz chicken)|380|36|20|17|620|4|130|3|4
 about 1½ cups|560|38|52|21|640|11|125|3|5
 about 1½ cups|400|13|58|12|880|3|185|2|2
-about 1½ cups (1 sausage link)|380|16|12|30|820|11|70|3|6
-about 1½ cups|440|16|30|28|840|10|65|3|2
-about 1½ cups|360|15|14|27|900|10|65|4|6
+about 1½ cups (1 sausage link)|380|16|12|30|950|11|70|3|6
+about 1½ cups|440|16|30|28|950|10|65|3|2
+about 1½ cups|360|15|14|27|1000|10|65|4|6
 1 hot dog in a bun|310|11|24|18|800|7|35|1|4
 2 pieces|320|9|22|22|760|8|30|0|5
 3 slices|130|9|0|10|400|4|30|0|0
 1 sandwich|420|15|30|27|820|8|35|2|5
 1 sandwich|430|24|28|24|900|10|225|1|4
 1 chop (about 6 oz)|340|38|12|15|640|5|110|0|11
-2 pockets|420|17|26|27|980|12|45|0|6
-3 sliders|450|24|42|20|1150|10|70|2|9
+2 pockets|420|17|26|27|1150|12|45|0|6
+3 sliders|450|24|42|20|1330|10|70|2|9
 1 tortilla pizza|360|16|34|17|780|8|35|2|4
 1 piece (about 6 inches)|380|17|44|14|820|7|30|3|5
 2 calzones|400|13|30|25|860|11|25|1|7
@@ -649,7 +649,7 @@ about 1½ cups|360|15|14|27|900|10|65|4|6
 1 bowl (1 cup rice, 5 oz salmon)|560|36|60|19|880|4|90|1|10
 2 tacos|380|24|40|13|720|3|150|3|3
 about 6 oz (10–12 large shrimp)|270|40|2|12|620|7|350|0|0
-about 1 cup (4 oz)|250|22|20|8|560|2|205|1|1
+about 1 cup (4 oz)|250|22|20|8|560|2|240|1|1
 1 fillet (about 6 oz)|200|36|1|6|420|1|95|0|0
 1 sandwich|430|30|42|14|720|3|115|2|5
 1 fillet plus 1 cup fries|500|34|52|16|640|3|120|4|2
@@ -684,12 +684,12 @@ about 1½ cups|480|14|42|28|780|11|45|4|2
 1 cup|120|1|20|4|220|2|10|4|14
 1 cup|100|4|15|3|240|1|5|5|5
 2 slices|300|10|30|16|520|9|35|1|2
-3 sticks|300|20|16|17|620|9|110|1|2
+3 sticks|300|20|16|17|750|11|110|1|2
 1 cup|130|0|30|2|5|1|5|4|24
 2 donuts|320|4|40|16|620|8|15|1|16
 2 eggs plus 1 slice of toast|290|15|16|18|420|6|380|1|2
 2 tacos|350|17|28|18|620|6|300|2|1
-1 omelet (3 eggs)|400|30|3|29|820|13|600|0|2
+1 omelet (3 eggs)|400|30|3|29|1100|13|600|0|2
 1 sandwich|380|15|28|23|900|10|210|1|3
 about 1½ cups with 1 egg|330|12|36|15|420|4|190|4|2
 2 thighs (about 6 oz meat, skin on)|455|40|15|26|760|7|160|0|12
@@ -702,7 +702,7 @@ about 1½ cups with 1 egg|330|12|36|15|420|4|190|4|2
 1 sandwich|580|33|30|36|980|16|110|2|5
 2 fajitas (2 small tortillas, 4 oz steak)|460|32|42|18|760|6|70|4|5
 1 chop (about 6 oz)|380|40|16|16|560|5|150|1|1
-about 2 cups (1 sausage link plus vegetables)|400|16|16|30|820|10|65|4|6
+about 2 cups (1 sausage link plus vegetables)|400|16|16|30|950|10|65|4|6
 1 fillet (about 6 oz)|400|38|12|21|880|4|105|0|10
 2 tacos|340|28|34|10|560|2|65|4|3
 2 patties|260|28|12|11|520|2|130|1|1
@@ -710,7 +710,7 @@ about 2 cups (1 sausage link plus vegetables)|400|16|16|30|820|10|65|4|6
 2 boats (1 zucchini)|360|19|14|26|860|10|65|3|9
 1 quesadilla|460|24|36|24|880|10|300|2|2
 2 egg cups|240|17|1|18|420|6|385|0|1
-2 eggs|140|12|1|10|125|3|370|0|1
+2 eggs|140|12|1|10|140|3|370|0|1
 2 slices|260|5|38|10|300|6|25|2|13
 1 cup (about 6 wedges)|190|4|34|5|300|1|0|3|1
 1 cup (about 12 tots)|220|2|28|11|420|2|0|3|1
@@ -738,7 +738,7 @@ about 5 oz steak with onions|330|34|6|18|620|6|90|1|3
 1 chop (about 6 oz)|310|38|1|16|560|5|110|0|0
 2 skewers (about 5 oz chicken)|370|37|10|19|680|5|150|0|8
 1 cup (no rice)|360|24|14|23|760|9|80|2|4
-2 eggs with ham|240|18|3|17|620|5|400|0|1
+2 eggs with ham|240|18|3|17|700|5|400|0|1
 about 5 oz|415|33|1|30|620|11|128|0|0
 1 pastel|300|10|34|14|560|4|30|3|5
 2 empanadillas|460|18|40|25|760|9|55|2|2
@@ -748,7 +748,7 @@ about 5 oz|415|33|1|30|620|11|128|0|0
 1 cup|290|8|50|6|520|1|5|6|2
 ¾ cup (beans only)|190|9|28|5|480|1|0|9|3
 about 5 oz|415|33|2|30|600|11|128|0|1
-1 sandwich|560|36|46|25|1500|11|105|2|4
+1 sandwich|560|36|46|25|1650|11|105|2|4
 1 sandwich|580|34|52|25|820|8|85|3|5
 1 steak (about 5 oz) with onions|300|34|4|16|480|6|90|1|2
 1 cup|360|36|6|21|560|8|105|1|2
@@ -757,14 +757,14 @@ about 5 oz|415|33|2|30|600|11|128|0|1
 about 5 oz|420|32|3|31|640|11|120|0|1
 1 cup|330|2|51|14|320|2|0|2|2
 2 potato balls|420|17|46|18|520|6|110|4|3
-3 croquetas|240|11|20|13|560|6|70|1|3
+3 croquetas|240|11|20|13|700|6|70|1|3
 1 pastelito|230|3|32|10|240|4|10|1|16
 2 eggs with sauce|230|14|10|15|520|4|370|2|6
 1 piece (about 6 inches)|260|6|34|11|420|6|25|1|2
 1 cup rice plus 1 fried egg|340|11|50|10|380|3|185|1|3
 1 cup|420|19|36|22|860|7|35|9|7
 2 cups|300|24|28|10|780|3|95|3|4
-1 cup (about 5 oz shrimp, no rice)|240|28|12|9|780|1|215|3|7
+1 cup (about 5 oz shrimp, no rice)|240|28|12|9|780|1|270|3|7
 1 burger|560|30|34|33|820|13|100|2|5
 about 1½ cups (no rice)|440|36|28|20|760|7|105|4|6
 about 1 cup (½ plantain)|170|1|34|5|240|1|0|3|3
