@@ -100,9 +100,22 @@ select{font:inherit;font-size:15px;padding:8px;border-radius:10px;border:1.5px s
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:#1b1c1c;color:#fff;padding:10px 12px 10px 18px;border-radius:14px;display:flex;gap:14px;align-items:center;transition:transform .25s ease;max-width:calc(100% - 32px);z-index:9;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 #toast.show{transform:translate(-50%,0)}
 #toast button{background:var(--but);color:#2b2200;border:0;font:inherit;font-weight:600;border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer}
+.wbar{display:flex;flex-wrap:wrap;gap:8px}
+.hero .btn.lt{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}
+.day{margin-top:26px}.day:first-child{margin-top:0}
+.day h2{font-size:20px;margin-bottom:8px}.day.today h2{color:var(--redk)}
+.slot{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:8px 14px;align-items:start;padding:10px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:8px}
+.slot.open{border-style:dashed;align-items:center;color:var(--mut)}
+.slot.done .sbody{opacity:.55}.slot.done summary{text-decoration:line-through}
+.meal{font-weight:600;font-size:14px;color:var(--mut);padding-top:11px}.slot.open .meal{padding-top:0}
+.slot details{border:0}.slot summary{font-size:18px;font-weight:800;line-height:1.2;gap:8px}
+.slot summary::after{content:'steps';font-size:12px;font-weight:500;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.sbody{display:grid;gap:6px}.sact{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sact .btn{padding:8px 12px;font-size:15px}.sact .tog{font-size:15px;margin-right:6px}
+.wfoot{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){nav{margin-left:0;width:100%}.top{gap:4px}.add{flex-direction:column}.card h3{font-size:20px}}
+@media(max-width:600px){.slot{grid-template-columns:minmax(0,1fr)}.meal{padding-top:0}.sact{justify-content:space-between}nav a{padding-inline:11px}nav{margin-left:0;width:100%}.top{gap:4px}.add{flex-direction:column}.card h3{font-size:20px}}
 </style>
 </head>
 <body>
@@ -279,16 +292,21 @@ Crispy Frozen Veggies|s|12|1|frozenveg|parm,butter|No need to thaw. Toss the fro
 Cheesy Garlic Bread|s|6|1|bread,butter|cheese,parm|Mix softened butter with garlic powder and Italian seasoning.~Spread on bread and add cheese.~Air fry at 360°F for 4–5 min.
 Mozzarella Sticks|d|12|1|stringcheese,eggs,breadcrumbs|marinara|Halve the string cheese, dip in egg, then crumbs, then egg and crumbs again.~Freeze at least 30 min so they don't melt out (plan ahead).~Air fry at 390°F for 5–6 min. Serve with marinara.
 Cinnamon Apples|d|15|1|apple|butter|Slice the apples into thin chips, or wedges for soft baked apples.~Toss with cinnamon, sugar and a little melted butter.~Air fry at 350°F for 10–14 min, shaking halfway.
-Biscuit Donuts|d|8|1|biscuits,butter||Cut a hole in each biscuit with a bottle cap.~Air fry at 350°F for 5–6 min, flipping halfway.~Brush with melted butter and toss in cinnamon sugar.`.trim().split('\n').map((l,i)=>{const [n,ty,t,af,need,opt,st]=l.split('|');return{id:i,n,ty,t:+t,af:af==='1',need:need?need.split(','):[],opt:opt?opt.split(','):[],st:st.split('~')}});
+Biscuit Donuts|d|8|1|biscuits,butter||Cut a hole in each biscuit with a bottle cap.~Air fry at 350°F for 5–6 min, flipping halfway.~Brush with melted butter and toss in cinnamon sugar.
+Scrambled Eggs & Toast|b|8|0|eggs,bread|butter,cheese,bacon|Whisk 2 eggs per person with a pinch of salt.~Melt butter in a skillet over medium-low and stir the eggs gently for 2–3 min until just set; add cheese at the end.~Serve with buttered toast.
+Breakfast Tacos|b|12|0|eggs,tortillas|sausage,cheese,salsa,potato,avocado|Brown any sausage or diced potato in a skillet first.~Scramble the eggs in the same pan.~Spoon into warm tortillas and top with cheese and salsa.
+Ham & Cheese Omelet|b|10|0|eggs,ham,cheese|pepper,onion,mushrooms,spinach|Whisk 2–3 eggs with salt and pepper and pour into a buttered skillet over medium heat.~When the edges set, add chopped ham, cheese and any veg to one half.~Fold over and cook 1 more min until the cheese melts.
+Egg & Cheese Biscuit Sandwiches|b|15|1|biscuits,eggs,cheese|bacon,sausage,ham|Air fry the biscuits at 330°F for 7–9 min until golden.~Cook the eggs in greased ramekins at 330°F for 5–6 min, or fry them in a skillet.~Split the biscuits and stack egg, cheese and any cooked bacon, sausage or ham.
+Breakfast Potato Hash|b|22|1|potato,eggs|sausage,bacon,onion,pepper,cheese|Dice the potatoes small, toss with oil, salt and paprika, and air fry at 400°F for 12 min, shaking once.~Add chopped onion, pepper and any cooked sausage or bacon and air fry 6–8 more min.~Top with fried or scrambled eggs and cheese.`.trim().split('\n').map((l,i)=>{const [n,ty,t,af,need,opt,st]=l.split('|');return{id:i,n,ty,t:+t,af:af==='1',need:need?need.split(','):[],opt:opt?opt.split(','):[],st:st.split('~')}});
 const EQ={chicken:['thighs'],thighs:['chicken'],beef:['turkey'],turkey:['beef'],crescent:['biscuits'],biscuits:['crescent'],bread:['buns'],buns:['bread']};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const blank=()=>({items:[],list:[],time:'any',af:false,use:null,rf:'all',rq:'',sample:false});
+const blank=()=>({items:[],list:[],time:'any',af:false,use:null,rf:'all',rq:'',sample:false,plan:{},pm:['d'],waf:false});
 function sample(){const n=Date.now(),mk=(k,d)=>({id:k+'-'+n,k,name:NAME[k],at:n-d*DAY});return{...blank(),sample:true,items:[mk('beef',5),mk('tortillas',3),mk('onion',2),mk('cheese',1),mk('sourcream',1),mk('salsa',0),mk('rice',0),mk('chips',0)]}}
 let S=null,confirmClear=false,tt=0;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!Array.isArray(S.items))S=sample();
-S={...blank(),...S};
+S={...blank(),...S};if(!S.plan||typeof S.plan!=='object')S.plan={};if(!Array.isArray(S.pm)||!S.pm.length)S.pm=['d'];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const age=i=>Math.max(0,Math.floor((Date.now()-i.at)/DAY));
 const ageTxt=d=>d===0?'today':d===1?'1 day':d+' days';
@@ -296,8 +314,8 @@ function findKey(txt){const t=' '+txt.toLowerCase().normalize('NFD').replace(/[�
 function clean(s){const t=s.trim().replace(/^(about |around )?(\d[\d\/.,]*\s*(lbs?|pounds?|oz|ounces?|cups?|cans?|bags?|packs?|packages?|pieces?|x)?\s*(of\s)?|half( an?| of( a| an)?)?\s|a few\s|some\s|an?\s|leftover\s)/i,'').trim();return t?t[0].toUpperCase()+t.slice(1):''}
 function addOne(p,refresh){const k=findKey(p),name=k?NAME[k]:clean(p);if(!name)return null;const ex=S.items.find(i=>k?i.k===k:i.name.toLowerCase()===name.toLowerCase());if(ex){if(refresh)ex.at=Date.now();return['dup',name]}S.items.push({id:uid(),k,name,at:Date.now()});return['add',name]}
 function addText(str){const res=str.split(/,|\n|;| and | & /i).map(s=>s.trim()).filter(Boolean).map(p=>addOne(p,false)).filter(Boolean);const ad=res.filter(r=>r[0]==='add').map(r=>r[1]),du=res.filter(r=>r[0]==='dup').map(r=>r[1]);toast(ad.length?'Added '+ad.join(', ')+(du.length?' ('+du.join(', ')+' already in)':''):du.length?du.join(', ')+' already in your fridge':'Nothing added');save();render()}
-function have(k){const d=S.items.find(i=>i.k===k);if(d)return d;for(const e of EQ[k]||[]){const x=S.items.find(i=>i.k===e);if(x)return x}return null}
-function match(r){const used=new Map(),miss=[],hv=[],op=[],nice=[];for(const k of r.need){const i=have(k);if(i){hv.push([k,i]);used.set(i.id,i)}else miss.push(k)}for(const k of r.opt){const i=have(k);if(i){if(!used.has(i.id)){op.push(i);used.set(i.id,i)}}else nice.push(k)}const ag=[...used.values()].filter(i=>aged(i.k));const old=ag.reduce((o,i)=>!o||i.at<o.at?i:o,null);return{miss,hv,op,nice,old,max:old?age(old):0,sum:ag.reduce((s,i)=>s+age(i),0),used}}
+function have(k,its=S.items){const d=its.find(i=>i.k===k);if(d)return d;for(const e of EQ[k]||[]){const x=its.find(i=>i.k===e);if(x)return x}return null}
+function match(r,its=S.items){const used=new Map(),miss=[],hv=[],op=[],nice=[];for(const k of r.need){const i=have(k,its);if(i){hv.push([k,i]);used.set(i.id,i)}else miss.push(k)}for(const k of r.opt){const i=have(k,its);if(i){if(!used.has(i.id)){op.push(i);used.set(i.id,i)}}else nice.push(k)}const ag=[...used.values()].filter(i=>aged(i.k));const old=ag.reduce((o,i)=>!o||i.at<o.at?i:o,null);return{miss,hv,op,nice,old,max:old?age(old):0,sum:ag.reduce((s,i)=>s+age(i),0),used}}
 const rank=list=>list.map(r=>({r,m:match(r)})).sort((a,b)=>a.m.miss.length-b.m.miss.length||b.m.max-a.m.max||b.m.sum-a.m.sum||(b.r.af-a.r.af)||a.r.t-b.r.t);
 const agedItems=()=>S.items.filter(i=>aged(i.k)).sort((a,b)=>a.at-b.at);
 function why(m){if(!m.old)return'Quick win with pantry staples you already have.';const a=age(m.old),g=agedItems()[0];const when=a===0?'added today':a===1?'logged yesterday':'logged '+a+' days ago';return'Uses your '+m.old.name.toLowerCase()+' — '+when+(g&&g.id===m.old.id&&a>0?', the oldest thing in your fridge':'')+'.'}
@@ -307,7 +325,7 @@ function card(x,best,showWhy){const {r,m}=x,n=m.miss.length;
  const ms=m.miss.map(k=>`<span class="ing miss">${esc(NAME[k])}</span>`).join('');
  const op=m.op.map(i=>`<span class="ing op">+ ${esc(i.name)}</span>`).join('');
  const nice=m.nice.length?`<p class="nice">Nice to add: ${m.nice.slice(0,4).map(k=>esc(NAME[k].toLowerCase())).join(', ')}</p>`:'';
- return`<article class="card${best&&!n?' best':''}"><div class="ctop">${tag}<span class="pill">${r.t} min</span>${r.af?'<span class="pill af">Air fryer</span>':'<span class="pill">Stovetop</span>'}</div><h3>${esc(r.n)}</h3>${showWhy?`<p class="why">${esc(why(m))}</p>`:''}<div class="ings">${hv}${ms}${op}</div>${nice}<details><summary>Show steps</summary><ol>${r.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="fine">Assumes salt, pepper, oil or cooking spray and basic spices. Air fryers vary, so check at the low end of the time.</p></details><div class="acts">${n?`<button class="btn red" data-act="tomiss" data-r="${r.id}">Add ${n} missing to list</button>`:`<button class="btn ghost" data-act="cooked" data-r="${r.id}">I cooked this</button>`}</div></article>`}
+ return`<article class="card${best&&!n?' best':''}"><div class="ctop">${tag}<span class="pill">${r.t} min</span>${r.af?'<span class="pill af">Air fryer</span>':'<span class="pill">Stovetop</span>'}</div><h3>${esc(r.n)}</h3>${showWhy?`<p class="why">${esc(why(m))}</p>`:''}<div class="ings">${hv}${ms}${op}</div>${nice}<details><summary>Show steps</summary><ol>${r.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="fine">Assumes salt, pepper, oil or cooking spray and basic spices. Air fryers vary, so check at the low end of the time.</p></details><div class="acts">${n?`<button class="btn red" data-act="tomiss" data-r="${r.id}">Add ${n} missing to list</button>`:`<button class="btn ghost" data-act="cooked" data-r="${r.id}">I cooked this</button>`}${'mb'.includes(r.ty)?`<button class="btn ghost" data-act="toweek" data-r="${r.id}">Add to week</button>`:''}</div></article>`}
 const addForm=(id,ph)=>`<form class="add" data-form="add"><label class="sr" for="in-${id}">Add ingredients</label><input id="in-${id}" list="ings" autocomplete="off" enterkeyhint="done" placeholder="${ph||'e.g. ground beef, tortillas, half an onion'}"><button class="btn">Add</button></form>`;
 const QUICK=['chicken','beef','eggs','cheese','tortillas','rice','potato','broccoli','bacon','onion','salmon','bread','pasta','sausage'];
 function tonight(){
@@ -321,7 +339,8 @@ function tonight(){
  const meals=pool.filter(x=>'mb'.includes(x.r.ty)),top=meals.slice(0,3),rest=meals.slice(3);
  const more=rest.filter(x=>!x.m.miss.length).slice(0,6),near=rest.filter(x=>x.m.miss.length===1).slice(0,6),sides=pool.filter(x=>'sd'.includes(x.r.ty)&&!x.m.miss.length).slice(0,6);
  const useName=S.use?S.items.find(i=>i.id===S.use).name.toLowerCase():'';
- out+=`<section class="band"><div class="wrap"><h2>${top.length&&!top[0].m.miss.length?(S.use?'Ways to use up your '+esc(useName):'Tonight’s top 3'):'Closest matches'}</h2>${top.length?`<div class="grid">${top.map((x,i)=>card(x,i===0,true)).join('')}</div>`:'<p class="empty">No meals fit those filters. Try more time, or turn off Air fryer only.</p>'}`;
+ const tp=S.plan[dkey(new Date())+':d'],tr=tp&&!tp.done&&R[tp.r];
+ out+=`<section class="band"><div class="wrap">${tr?`<div class="note"><span>On the plan for tonight: <b>${esc(tr.n)}</b></span><a class="btn ghost" href="#week" style="text-decoration:none;display:inline-flex;align-items:center">See the week</a></div>`:''}<h2>${top.length&&!top[0].m.miss.length?(S.use?'Ways to use up your '+esc(useName):'Tonight’s top 3'):'Closest matches'}</h2>${top.length?`<div class="grid">${top.map((x,i)=>card(x,i===0,true)).join('')}</div>`:'<p class="empty">No meals fit those filters. Try more time, or turn off Air fryer only.</p>'}`;
  if(more.length)out+=`<div class="sec"><h2>More you can make right now</h2><div class="grid">${more.map(x=>card(x,false,true)).join('')}</div></div>`;
  if(sides.length)out+=`<div class="sec"><h2>Sides &amp; snacks to go with it</h2><div class="grid">${sides.map(x=>card(x,false,false)).join('')}</div></div>`;
  if(near.length)out+=`<div class="sec"><h2>One item away</h2><ul class="near">${near.map(x=>`<li><span>${esc(x.r.n)}<small>Need ${esc(NAME[x.m.miss[0]].toLowerCase())} · ${x.r.t} min</small></span><button class="btn ghost" data-act="tomiss" data-r="${x.r.id}">Add to list</button></li>`).join('')}</ul></div>`;
@@ -340,14 +359,53 @@ function recipeResults(){const q=S.rq.trim().toLowerCase().split(/\s+/).filter(B
  return xs.length?`<p class="count">${xs.length} recipe${xs.length>1?'s':''} · ones you can make now come first</p><div class="grid">${xs.map(x=>card(x,false,false)).join('')}</div>`:'<p class="empty">No recipes match. Try a different word or filter.</p>'}
 function recipes(){const afc=R.filter(r=>r.af).length;return`<section class="band"><div class="wrap"><h1 style="font-size:clamp(30px,4vw,40px);line-height:1.05;margin:0 0 6px">All recipes <small>${R.length} easy recipes · ${afc} use the air fryer</small></h1><p class="fine" style="margin:0 0 16px;font-size:15px">Search by dish or ingredient. Swaps are automatic: chicken thighs for breasts, ground turkey for beef, buns for bread.</p><div class="rbar"><label class="sr" for="rq">Search recipes</label><input id="rq" type="search" autocomplete="off" placeholder="Search: chicken, tacos, potatoes…" value="${esc(S.rq)}"><div class="chips">${RF.map(([v,l])=>`<button class="chip${S.rf===v?' on':''}" data-act="rf" data-v="${v}">${l}</button>`).join('')}</div></div><div id="rres">${recipeResults()}</div></div></section>`}
 function list(){const done=S.list.filter(l=>l.done).length;return`<section class="hero band sm"><div class="wrap"><h1>Shopping list</h1><p class="lede">Check items off as you shop, then move them straight into your fridge.</p><form class="add" data-form="list"><label class="sr" for="in-l">Add to list</label><input id="in-l" list="ings" autocomplete="off" placeholder="Add an item"><button class="btn">Add</button></form></div></section><section class="band"><div class="wrap narrow">${S.list.length?`<ul class="list">${S.list.map(l=>`<li class="${l.done?'done':''}"><label><input type="checkbox" data-act="li" data-id="${esc(l.id)}"${l.done?' checked':''}><span>${esc(l.name)}</span></label><button class="x" data-act="lrm" data-id="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">×</button></li>`).join('')}</ul><div class="acts" style="margin-top:18px"><button class="btn" data-act="copy">Copy list</button>${done?`<button class="btn red" data-act="bought">Move ${done} checked to fridge</button><button class="btn ghost" data-act="lclear">Remove checked</button>`:''}</div>`:'<p class="empty">Your list is empty. Tap “Add missing to list” on any recipe, or type items above.</p>'}</div></section>`}
-const VIEWS={tonight,fridge,recipes,list};
+// ---- Week plan: S.plan['YYYY-MM-DD:meal']={r:recipe id,done,skip:[ids]}  meals: b breakfast, l lunch, d dinner
+const MEALS=[['b','Breakfast'],['l','Lunch'],['d','Dinner']],MNAME={b:'Breakfast',l:'Lunch',d:'Dinner'};
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const weekDays=()=>Array.from({length:7},(_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+i);return d});
+const weekSlots=()=>weekDays().flatMap(d=>MEALS.filter(([m])=>S.pm.includes(m)).map(([m])=>({d,m,key:dkey(d)+':'+m})));
+const planned=key=>{const p=S.plan[key];return p&&R[p.r]?p:null};
+const poolFor=m=>R.filter(r=>(m==='b'?r.ty==='b':m==='l'?r.ty==='m'&&r.t<=15:r.ty==='m')&&(!S.waf||r.af));
+const mainKey=r=>r.need.find(k=>CAT[k]==='m')||'_light';// '_light' = no meat or fish needed (nachos, grilled cheese…)
+const capOf=k=>k==='_light'?1:2;
+const eat=(its,m)=>{const gone=new Set(m.hv.map(h=>h[1]).filter(i=>aged(i.k)));return its.filter(i=>!gone.has(i))};
+// Walk the week in order, using up fresh food as each meal is cooked, so later days show what really needs buying.
+function weekSim(skipKey){let virt=S.items.slice();const res={};for(const s of weekSlots()){const p=planned(s.key);if(!p||s.key===skipKey)continue;const r=R[p.r],m=match(r,virt);res[s.key]={r,m};if(!p.done)virt=eat(virt,m)}return{res,virt}}
+function pickFor(key,meal){const {res,virt}=weekSim(key),inWeek=new Set(),prot={},buy=new Set(S.list.filter(l=>!l.done).map(l=>findKey(l.name)).filter(Boolean));
+ for(const k in res){const {r,m}=res[k];inWeek.add(r.id);if(k.slice(-1)===meal){const pk=mainKey(r);prot[pk]=(prot[pk]||0)+1}m.miss.forEach(x=>buy.add(x))}
+ const skip=(S.plan[key]&&S.plan[key].skip)||[],all=poolFor(meal);
+ let c=all.filter(r=>!inWeek.has(r.id)&&!skip.includes(r.id));if(!c.length)c=all.filter(r=>!skip.includes(r.id));if(!c.length)c=all;if(!c.length)return null;
+ return c.map(r=>{const m=match(r,virt),nm=m.miss.filter(k=>!buy.has(k)).length,pk=mainKey(r),pr=meal==='b'?0:prot[pk]||0;return{r,s:[pr>=capOf(pk)?1:0,nm===0?0:nm<=2?1:2,-m.max,pr,Math.random()]}}).sort((a,b)=>{for(let i=0;i<5;i++)if(a.s[i]!==b.s[i])return a.s[i]-b.s[i];return 0})[0].r}
+function fillWeek(){let n=0;for(const s of weekSlots()){if(planned(s.key))continue;const r=pickFor(s.key,s.m);if(r){S.plan[s.key]={r:r.id,done:false,skip:[]};n++}}return n}
+function weekNeeds(){const {res}=weekSim();return[...new Set(Object.keys(res).filter(k=>!S.plan[k].done).flatMap(k=>res[k].m.miss))]}
+const onList=k=>S.list.some(l=>!l.done&&l.name.toLowerCase()===NAME[k].toLowerCase());
+const dayName=d=>d.toLocaleDateString('en-US',{weekday:'long'}),dayDate=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+function weekText(){const out=['Meals this week'];for(const d of weekDays()){const ls=MEALS.filter(([m])=>S.pm.includes(m)).map(([m,l])=>{const p=planned(dkey(d)+':'+m);return p?(S.pm.length>1?'  '+l+': ':'  ')+R[p.r].n:null}).filter(Boolean);if(ls.length)out.push(dayName(d)+', '+dayDate(d),...ls)}return out.join('\n')}
+function week(){
+ const {res}=weekSim(),slots=weekSlots(),today=dkey(new Date()),filled=slots.filter(s=>planned(s.key)).length,open=slots.length-filled,need=weekNeeds(),toBuy=need.filter(k=>!onList(k));
+ let out=`<section class="hero band sm"><div class="wrap"><h1>This week’s meals</h1><p class="lede">Seven days of family meals, planned around what’s already in your fridge. The oldest food gets cooked first, and anything missing goes on one shopping list.</p><div class="wbar">${open?`<button class="btn" data-act="wfill">${filled?'Fill '+open+' open meal'+(open>1?'s':''):'Plan my week'}</button>`:''}${filled?'<button class="btn lt" data-act="wshuffle">Reshuffle the week</button>':''}</div></div></section>`;
+ out+=`<section class="band ctl"><div class="wrap"><span class="lab">Meals to plan</span><div class="row2" style="margin-top:0"><div class="chips">${MEALS.map(([m,l])=>`<button class="chip${S.pm.includes(m)?' on':''}" data-act="pm" data-v="${m}" aria-pressed="${S.pm.includes(m)}">${l}</button>`).join('')}</div><label class="tog"><input type="checkbox" data-act="waf"${S.waf?' checked':''}> Air fryer only</label></div></div></section>`;
+ out+=`<section class="band"><div class="wrap narrow">`;
+ for(const d of weekDays()){const dk=dkey(d);
+  out+=`<section class="day${dk===today?' today':''}"><h2>${dayName(d)} <small>${dayDate(d)}${dk===today?' · Today':''}</small></h2>`;
+  for(const s of slots.filter(s=>dkey(s.d)===dk)){const p=planned(s.key),lab=MNAME[s.m];
+   if(!p){out+=`<div class="slot open"><span class="meal">${lab}</span><span>Nothing planned</span><div class="sact"><button class="btn ghost" data-act="wpick" data-key="${s.key}">Pick for me</button></div></div>`;continue}
+   const {r,m}=res[s.key],n=m.miss.length;
+   const st=p.done?'<span class="tag">Cooked</span>':n?`<span class="tag need">Need ${n}</span>`:'<span class="tag ok">Have it all</span>';
+   const use=!p.done&&m.old&&m.max>=3?`<span class="ing old">Uses ${esc(m.old.name.toLowerCase())} · ${ageTxt(m.max)}</span>`:'';
+   const ms=p.done?'':m.miss.map(k=>`<span class="ing miss">${esc(NAME[k])}</span>`).join('');
+   out+=`<div class="slot${p.done?' done':''}"><span class="meal">${lab}</span><div class="sbody"><details><summary>${esc(r.n)}</summary><ol>${r.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details><div class="ctop">${st}<span class="pill">${r.t} min</span>${r.af?'<span class="pill af">Air fryer</span>':'<span class="pill">Stovetop</span>'}</div>${use||ms?`<div class="ings">${use}${ms}</div>`:''}</div><div class="sact"><label class="tog"><input type="checkbox" data-act="wdone" data-key="${s.key}"${p.done?' checked':''}> Cooked</label>${p.done?'':`<button class="btn ghost" data-act="wswap" data-key="${s.key}">Swap</button>`}<button class="x" data-act="wrm" data-key="${s.key}" aria-label="Remove ${esc(r.n)} from ${lab.toLowerCase()}">×</button></div></div>`}
+  out+=`</section>`}
+ if(filled)out+=`<div class="wfoot">${toBuy.length?`<button class="btn red" data-act="wlist">Add ${toBuy.length} missing to shopping list</button>`:need.length?'<span class="pill">Everything missing is on your list</span>':'<span class="pill">You have everything for this week</span>'}<button class="btn ghost" data-act="wshare">Send to the family</button></div>`;
+ return out+`</div></section>`}
+const VIEWS={tonight,week,fridge,recipes,list};
 function render(){let v=location.hash.slice(1);if(!VIEWS[v])v='tonight';
  const open=S.list.filter(l=>!l.done).length;
- document.getElementById('nav').innerHTML=[['tonight','Tonight'],['fridge','Fridge',S.items.length],['recipes','Recipes'],['list','List',open]].map(([k,l,c])=>`<a href="#${k}"${v===k?' aria-current="page"':''}>${l}${c?`<b>${c}</b>`:''}</a>`).join('');
+ document.getElementById('nav').innerHTML=[['tonight','Tonight'],['week','Week'],['fridge','Fridge',S.items.length],['recipes','Recipes'],['list','List',open]].map(([k,l,c])=>`<a href="#${k}"${v===k?' aria-current="page"':''}>${l}${c?`<b>${c}</b>`:''}</a>`).join('');
  document.getElementById('main').innerHTML=VIEWS[v]()}
 function toast(msg,undo){const t=document.getElementById('toast');t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button type="button" id="undo">Undo</button>':''}`;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),undo?6000:2800);if(undo)document.getElementById('undo').onclick=()=>{undo();t.classList.remove('show')}}
 function addList(n){if(S.list.some(l=>l.name.toLowerCase()===n.toLowerCase()))return 0;S.list.push({id:uid(),name:n,done:false});return 1}
-function copyText(txt){const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'List copied':'Copy blocked here — select the items and copy them by hand')};try{navigator.clipboard.writeText(txt).then(()=>toast('List copied'),fb)}catch(e){fb()}}
+function copyText(txt,msg='List copied'){const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?msg:'Copy blocked here — select the text and copy it by hand')};try{navigator.clipboard.writeText(txt).then(()=>toast(msg),fb)}catch(e){fb()}}
 document.getElementById('ings').innerHTML=Object.values(NAME).map(n=>`<option value="${esc(n)}">`).join('');
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();const inp=f.querySelector('input'),v=inp.value.trim(),id=inp.id;if(!v)return;
  if(f.dataset.form==='add')addText(v);else{const c=v.split(',').map(s=>s.trim()).filter(Boolean).reduce((a,n)=>a+addList(n),0);toast(c?'Added to list':'Already on your list');save();render()}
@@ -355,7 +413,16 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const a=b.dataset.act,id=b.dataset.id;
  if(a==='quick'){addText(NAME[b.dataset.k]);return}
  if(a==='copy'){const txt=S.list.filter(l=>!l.done).map(l=>'- '+l.name).join('\n');if(txt)copyText('Shopping list\n'+txt);else toast('Nothing left to buy');return}
+ if(a==='wshare'){const txt=weekText();if(navigator.share)navigator.share({title:'Meals this week',text:txt}).catch(()=>{});else copyText(txt,'Week copied — paste it in the family chat');return}
+ const key=b.dataset.key;
  if(a==='use')S.use=id||null;
+ else if(a==='wfill'){const n=fillWeek();toast(n?'Planned '+n+' meal'+(n>1?'s':''):'No recipes fit — turn off Air fryer only')}
+ else if(a==='wshuffle'){const snap=JSON.stringify(S.plan);for(const s of weekSlots()){const p=S.plan[s.key];if(p&&!p.done)delete S.plan[s.key]}fillWeek();toast('New week planned',()=>{S.plan=JSON.parse(snap);save();render()})}
+ else if(a==='wpick'||a==='wswap'){const old=planned(key),ml=key.slice(-1);let skip=old?[...(old.skip||[]),old.r]:[];if(skip.length>=poolFor(ml).length)skip=old?[old.r]:[];if(old)old.skip=skip;const r=pickFor(key,ml);if(!r)toast('No recipes fit — turn off Air fryer only');else S.plan[key]={r:r.id,done:false,skip}}
+ else if(a==='wrm'){const snap=S.plan[key];delete S.plan[key];toast('Removed from the week',()=>{S.plan[key]=snap;save();render()})}
+ else if(a==='wlist'){const c=weekNeeds().reduce((s,k)=>s+addList(NAME[k]),0);toast(c?'Added '+c+' to your shopping list':'Already on your list')}
+ else if(a==='pm'){const v=b.dataset.v;if(S.pm.includes(v)){if(S.pm.length>1)S.pm=S.pm.filter(x=>x!==v);else toast('Keep at least one meal')}else S.pm=MEALS.map(x=>x[0]).filter(x=>x===v||S.pm.includes(x))}
+ else if(a==='toweek'){const r=R[+b.dataset.r];if(r.ty==='b'&&!S.pm.includes('b'))S.pm=MEALS.map(x=>x[0]).filter(x=>x==='b'||S.pm.includes(x));const ms=r.ty==='b'?['b']:['d','l'],s=weekSlots().filter(s=>ms.includes(s.m)&&!planned(s.key)).sort((x,y)=>ms.indexOf(x.m)-ms.indexOf(y.m))[0];if(!s)toast('Your week is full — remove a meal on the Week tab first');else{S.plan[s.key]={r:r.id,done:false,skip:[]};toast('Added to '+dayName(s.d)+' '+MNAME[s.m].toLowerCase())}}
  else if(a==='time')S.time=b.dataset.v;
  else if(a==='rf')S.rf=b.dataset.v;
  else if(a==='tomiss'){const m=match(R[+b.dataset.r]);const c=m.miss.reduce((s,k)=>s+addList(NAME[k]),0);toast(c?'Added '+c+' to your shopping list':'Already on your list')}
@@ -372,6 +439,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  save();render()});
 document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act;
  if(a==='af')S.af=t.checked;
+ else if(a==='waf')S.waf=t.checked;
+ else if(a==='wdone'){const p=planned(t.dataset.key);if(p){p.done=t.checked;if(t.checked){const r=R[p.r],gone=match(r).hv.map(h=>h[1]).filter(i=>aged(i.k)),snap=JSON.stringify(S.items);S.items=S.items.filter(i=>!gone.includes(i));toast(gone.length?'Nice! Cleared '+gone.map(i=>i.name.toLowerCase()).join(', ')+' from your fridge.':'Nice — '+r.n+' is done.',()=>{S.items=JSON.parse(snap);p.done=false;save();render()})}}}
  else if(a==='li'){const l=S.list.find(l=>l.id===t.dataset.id);if(l)l.done=t.checked}
  else if(a==='age'){const i=S.items.find(i=>i.id===t.dataset.id);if(i)i.at=Date.now()-(+t.value)*DAY}
  else return;save();render()});
