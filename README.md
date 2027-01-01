@@ -13,6 +13,7 @@ What can I cook tonight with what's already in my fridge?
 - **Sides**: a dinner with no vegetable or starch among its needed ingredients gets a side suggested on its recipe page and in the week plan (`p.s` on the plan entry), with “Another side” to shuffle. See `STARCH`, `VEG`, `pickSide`.
 - **Nutrition**: every recipe page has a “Nutrition per serving” button (serving size, calories, protein, carbs, fat). Values are estimates kept in `NUT`, one line per recipe in recipe order, so add a line whenever a recipe is added.
 - **Eating preferences** (footer link): High protein, Lower fat, Lower sodium, Low carb, Lighter, Vegetarian. They filter `RA()` using the `NUT` estimates (`DIETS`), are kept per phone in `S.diet`, and never hide planned meals.
+- **Cooked & rated** (footer link): ticking “Cooked” in the week or tapping “I cooked this” logs the meal in `S.log` (times cooked, last date); each recipe page has a 1 to 5 star rating. The week planner prefers 4 and 5 star meals and skips 1 and 2 star ones. Synced with the family.
 - **Dishes by culture**: one-tap packs of family basics (footer link). Packs so far: Puerto Rican (21 dishes, all with photos) and Cuban (26 dishes, all with photos, plus tostones and maduros, which both packs share). A recipe can belong to more than one pack (`pr,cu`). (arroz con gandules, mofongo, habichuelas guisadas…). Pack recipes carry a pack key as their last field; `PACKS` in `index.html` defines each pack and its ingredients
 - Shopping list for missing ingredients, with "move checked to fridge"
 
